@@ -624,9 +624,31 @@ button {
   stroke: var(--ink);
 }
 
+.st-acc-default {
+  opacity: 0.58;
+}
+
 .st-acc-done line,
 .st-acc-done path {
   stroke: var(--sage);
+}
+
+.st-active-halo {
+  fill: rgba(166, 75, 42, 0.12);
+  stroke: rgba(166, 75, 42, 0.34);
+  stroke-width: 1.1;
+}
+
+.st-active-caret {
+  fill: var(--terracotta, #9E472A);
+}
+
+.st-note-caption {
+  font-size: 9.4px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  fill: var(--sage);
+  pointer-events: none;
 }
 
 .st-note .st-head {
@@ -640,7 +662,7 @@ button {
 }
 
 .st-note.is-default {
-  opacity: 0.42;
+  opacity: 0.56;
 }
 
 .st-note.is-active {

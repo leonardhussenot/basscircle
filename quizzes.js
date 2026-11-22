@@ -21,7 +21,11 @@ import {
   formatCircleStepDelta
 } from './theory.js';
 
-import { bassStaffStepToNote } from './staff.js';
+import {
+  bassStaffStepToNote,
+  keySigDefaultAccForLetter,
+  prepareStaffMeasureNotes
+} from './staff.js';
 
 export const QUIZ_CATEGORIES = [
   { id: 'notes', label: 'Notes', desc: 'Blank circle notes & bilingual reflex' },
@@ -1056,244 +1060,424 @@ export function instantiateQuiz(
   }
 
   // =========================================================================
-  // 4. CLÉ DE FA (𝄢 Procedural Sight-Reading)
+  // 4. CLÉ DE FA (𝄢 Procedural 6–7 Consecutive Note Sight-Reading Phrases!)
   // =========================================================================
-  if (kind === 'clef_landmarks') {
-    const landmarks = [
-      { step: 6, hint: '4th line · between the 𝄢 dots (Clé de Fa anchor!)', highlightFa: true },
-      { step: 10, hint: '1st ledger above · Middle C (Clé d’Ut reference!)', highlightFa: false },
-      { step: -2, hint: '1st ledger below · Open low Mi / E string', highlightFa: false },
-      { step: 1, hint: '1st space · Open La / A string', highlightFa: false },
-      { step: 4, hint: 'Middle line (3rd) · Open Ré / D string', highlightFa: false },
-      { step: 7, hint: 'Top space (4th) · Open Sol / G string', highlightFa: false }
-    ];
-    const lm = pickFrom(landmarks, rand);
-    const noteInfo = bassStaffStepToNote(lm.step, 0);
-    const noteLabel = notation === 'letter' ? noteInfo.letterName : noteInfo.solfege;
-    const nodes = makeNoteWheelNodes(notation, { isBlind });
+  if (
+    kind === 'clef_landmarks' ||
+    kind === 'clef_random_note' ||
+    kind === 'clef_ledger_focus' ||
+    kind === 'clef_keysig_note' ||
+    kind === 'clef_riff_procedural'
+  ) {
+    const buildClefPhrase = ({
+      rawNotes,
+      keySig = { count: 0, sign: '' },
+      highlightFaLine = false,
+      eyebrow,
+      promptHtml,
+      doneSub = 'Clé de Fa 𝄢',
+      explanationPrefix = 'Clé de Fa'
+    }) => {
+      const safeRaw = rawNotes.map(({ step, acc }) => {
+        const clampedStep = Math.max(-2, Math.min(12, step));
+        const clampedAcc = clampedStep === -2 && acc < 0 ? 0 : acc;
+        return { step: clampedStep, acc: clampedAcc };
+      });
+      const parsed = safeRaw.map(({ step, acc }) => bassStaffStepToNote(step, acc));
+      const labeledRaw = safeRaw.map((n, idx) => ({
+        ...n,
+        doneLabel: notation === 'letter' ? parsed[idx].letterName : parsed[idx].solfege
+      }));
+      const staffNotes = prepareStaffMeasureNotes(labeledRaw, keySig);
+      const nodes = makeNoteWheelNodes(notation, { isBlind });
+      const total = parsed.length;
 
-    return {
-      id: card.id,
-      category,
-      primaryRootPos: noteInfo.pos,
-      answerSurface: 'circle',
-      eyebrow: 'CLÉ DE FA · LANDMARK',
-      promptHtml: `Read this <b>Clé de Fa</b> landmark`,
-      staff: {
-        notes: [{ step: lm.step, acc: 0, showAccidental: false, state: 'active' }],
-        keySig: { count: 0, sign: '' },
-        highlightFaLine: lm.highlightFa
-      },
-      fretboard: null,
-      nodes,
-      steps: [
-        {
-          targetPos: noteInfo.pos,
-          centerLabel: '𝄢',
-          centerSub: 'Tap note',
-          stepChipLabel: noteLabel,
-          revealedPrimary: noteLabel,
-          revealedSub: '𝄢',
-          midiToPlay: noteInfo.midi
-        }
-      ],
-      geometry: { type: 'arc', fromPos: 11, toPos: noteInfo.pos },
-      doneCenterPrimary: noteLabel,
-      doneCenterSub: 'Clé de Fa',
-      explanation: `${noteLabel} — ${lm.hint}.`
-    };
-  }
+      const steps = parsed.map((inf, idx) => {
+        const lbl = notation === 'letter' ? inf.letterName : inf.solfege;
+        return {
+          targetPos: inf.pos,
+          centerLabel: `Note ${idx + 1}`,
+          centerSub: `${idx + 1} / ${total}`,
+          stepChipLabel: `${idx + 1}`,
+          revealedPrimary: lbl,
+          revealedSub: `#${idx + 1}`,
+          midiToPlay: inf.midi
+        };
+      });
 
-  if (kind === 'clef_random_note' || kind === 'clef_ledger_focus') {
-    let step = 0;
-    let acc = 0;
-    if (kind === 'clef_ledger_focus') {
-      step = pickFrom([-2, -1, 9, 10, 11, 12], rand);
-      acc = pickFrom([-1, 0, 0, 1], rand);
-      if (step === -2 && acc === -1) acc = 0; // keep >= E1 (MIDI 28)
-    } else {
-      const steps = [];
-      for (let s = params.minStep; s <= params.maxStep; s++) steps.push(s);
-      // Filter steps whose notepos isn't in avoidSet if possible
-      const candidates = steps.filter((s) => !avoidSet.has(bassStaffStepToNote(s, params.accPool[0]).pos));
-      step = (candidates.length ? candidates : steps)[Math.floor(rand() * (candidates.length || steps.length))];
-      acc = pickFrom(params.accPool, rand);
-    }
+      const summary = steps.map((s) => s.revealedPrimary).join(' → ');
 
-    // Avoid E♯/B♯/C♭/F♭ on simple inline accidental drills so reading stays idiomatic
-    const rawCheck = bassStaffStepToNote(step, acc);
-    if (
-      (rawCheck.letter === 2 && acc === 1) ||
-      (rawCheck.letter === 6 && acc === 1) ||
-      (rawCheck.letter === 0 && acc === -1) ||
-      (rawCheck.letter === 3 && acc === -1)
-    ) {
-      acc = 0;
-    }
-
-    const noteInfo = bassStaffStepToNote(step, acc);
-    const noteLabel = notation === 'letter' ? noteInfo.letterName : noteInfo.solfege;
-    const nodes = makeNoteWheelNodes(notation, { isBlind });
-
-    return {
-      id: card.id,
-      category,
-      primaryRootPos: noteInfo.pos,
-      answerSurface: 'circle',
-      eyebrow: 'CLÉ DE FA · SIGHT-READ',
-      promptHtml: `Read this <b>Clé de Fa</b> note on the Circle`,
-      staff: {
-        notes: [{ step, acc, showAccidental: acc !== 0, state: 'active' }],
-        keySig: { count: 0, sign: '' },
-        highlightFaLine: false
-      },
-      fretboard: null,
-      nodes,
-      steps: [
-        {
-          targetPos: noteInfo.pos,
-          centerLabel: '𝄢',
-          centerSub: 'Tap note',
-          stepChipLabel: noteLabel,
-          revealedPrimary: noteLabel,
-          revealedSub: '𝄢',
-          midiToPlay: noteInfo.midi
-        }
-      ],
-      geometry: { type: 'arc', fromPos: 11, toPos: noteInfo.pos },
-      doneCenterPrimary: noteLabel,
-      doneCenterSub: 'Clé de Fa',
-      explanation: `Clé de Fa: 4th line = ${getCanonicalNoteName(11, notation)}, 1st ledger above = ${getCanonicalNoteName(0, notation)}4 → ${noteLabel}.`
-    };
-  }
-
-  if (kind === 'clef_keysig_note') {
-    const sharpCases = [
-      { step: 6, acc: 1, count: 1, keyPos: 1 },
-      { step: -1, acc: 1, count: 1, keyPos: 1 },
-      { step: 3, acc: 1, count: 2, keyPos: 2 },
-      { step: 10, acc: 1, count: 2, keyPos: 2 },
-      { step: 7, acc: 1, count: 3, keyPos: 3 },
-      { step: 0, acc: 1, count: 3, keyPos: 3 },
-      { step: 4, acc: 1, count: 4, keyPos: 4 },
-      { step: 11, acc: 1, count: 4, keyPos: 4 }
-    ];
-    const flatCases = [
-      { step: 2, acc: -1, count: 1, keyPos: 11 },
-      { step: 9, acc: -1, count: 1, keyPos: 11 },
-      { step: 5, acc: -1, count: 2, keyPos: 10 },
-      { step: 12, acc: -1, count: 2, keyPos: 10 },
-      { step: 1, acc: -1, count: 3, keyPos: 9 },
-      { step: 8, acc: -1, count: 3, keyPos: 9 },
-      { step: 4, acc: -1, count: 4, keyPos: 8 },
-      { step: 11, acc: -1, count: 4, keyPos: 8 }
-    ];
-    const c = pickFrom(params.sign === '♯' ? sharpCases : flatCases, rand);
-    const keySig = { count: c.count, sign: params.sign };
-    const noteInfo = bassStaffStepToNote(c.step, c.acc);
-    const noteLabel = notation === 'letter' ? noteInfo.letterName : noteInfo.solfege;
-    const keyName = getCanonicalNoteName(c.keyPos, notation, params.sign === '♭');
-    const nodes = makeNoteWheelNodes(notation, { isBlind });
-
-    return {
-      id: card.id,
-      category,
-      primaryRootPos: noteInfo.pos,
-      answerSurface: 'circle',
-      eyebrow: `CLÉ DE FA · KEY SIG (${keySig.count}${keySig.sign})`,
-      promptHtml: `Watch the <b>key signature</b> · tap this note`,
-      staff: {
-        notes: [{ step: c.step, acc: c.acc, showAccidental: false, state: 'active' }],
-        keySig,
-        highlightFaLine: false
-      },
-      fretboard: null,
-      nodes,
-      steps: [
-        {
-          targetPos: noteInfo.pos,
-          centerLabel: `${keySig.count}${keySig.sign}`,
-          centerSub: 'Read key sig!',
-          stepChipLabel: noteLabel,
-          revealedPrimary: noteLabel,
-          revealedSub: `${keySig.count}${keySig.sign}`,
-          midiToPlay: noteInfo.midi
-        }
-      ],
-      geometry: { type: 'arc', fromPos: c.keyPos, toPos: noteInfo.pos },
-      doneCenterPrimary: noteLabel,
-      doneCenterSub: `in ${keyName} (${keySig.count}${keySig.sign})`,
-      explanation: `With ${keySig.count}${keySig.sign} (${keyName} major) at the clef, this line/space is ${noteLabel}!`
-    };
-  }
-
-  if (kind === 'clef_riff_procedural') {
-    const triadPool = [
-      [[3, 0], [5, 0], [7, 0]],     // Do - Mi - Sol
-      [[3, 0], [5, -1], [7, 0]],    // Do - Mib - Sol
-      [[-1, 0], [1, 0], [3, 0]],    // Fa - La - Do
-      [[-1, 0], [1, -1], [3, 0]],   // Fa - Lab - Do
-      [[0, 0], [2, 0], [4, 0]],     // Sol - Si - Ré
-      [[0, 0], [2, -1], [4, 0]],    // Sol - Sib - Ré
-      [[1, 0], [3, 1], [5, 0]],     // La - Do# - Mi
-      [[2, -1], [4, 0], [6, 0]],    // Sib - Ré - Fa
-      [[5, -1], [7, 0], [9, -1]],   // Mib - Sol - Sib
-      [[4, 0], [6, 1], [8, 0]]      // Ré - Fa# - La
-    ];
-    const walkPool = [
-      [[4, 0], [6, 1], [7, 0]],     // Ré - Fa# - Sol
-      [[7, 0], [9, -1], [10, 0]],   // Sol - Sib - Do
-      [[0, 0], [1, 0], [2, -1]],    // Sol - La - Sib
-      [[3, 0], [2, 0], [1, 0]],     // Do - Si - La
-      [[6, 0], [5, 0], [4, 0]],     // Fa - Mi - Ré
-      [[1, -1], [0, 0], [-1, 0]],   // Lab - Sol - Fa
-      [[8, 0], [10, 1], [11, 0]],   // La - Do# - Ré
-      [[5, 0], [6, 1], [7, 1]]      // Mi - Fa# - Sol# (into La)
-    ];
-    const rawNotes = pickFrom(params.style === 'triad' ? triadPool : walkPool, rand);
-    const parsed = rawNotes.map(([step, acc]) => bassStaffStepToNote(step, acc));
-    const nodes = makeNoteWheelNodes(notation, { isBlind });
-
-    const steps = parsed.map((inf, idx) => {
-      const lbl = notation === 'letter' ? inf.letterName : inf.solfege;
       return {
-        targetPos: inf.pos,
-        centerLabel: `Note ${idx + 1}`,
-        centerSub: `${idx + 1} / 3`,
-        stepChipLabel: `${idx + 1}`,
-        revealedPrimary: lbl,
-        revealedSub: `#${idx + 1}`,
-        midiToPlay: inf.midi
+        id: card.id,
+        category,
+        primaryRootPos: parsed[0].pos,
+        answerSurface: 'circle',
+        eyebrow,
+        promptHtml,
+        staff: {
+          notes: staffNotes,
+          keySig,
+          highlightFaLine
+        },
+        fretboard: null,
+        nodes,
+        steps,
+        geometry: { type: 'walk', positions: steps.map((s) => s.targetPos) },
+        doneCenterPrimary: `${total} / ${total}`,
+        doneCenterSub: doneSub,
+        explanation: `${explanationPrefix}: ${summary}.`
       };
-    });
-
-    const summary = steps.map((s) => s.revealedPrimary).join(' → ');
-
-    return {
-      id: card.id,
-      category,
-      primaryRootPos: parsed[0].pos,
-      answerSurface: 'circle',
-      eyebrow: 'CLÉ DE FA · 3-NOTE FIGURE',
-      promptHtml: `Sight-read left to right on the Circle`,
-      staff: {
-        notes: rawNotes.map(([step, acc], idx) => ({
-          step,
-          acc,
-          showAccidental: acc !== 0,
-          state: idx === 0 ? 'active' : 'default'
-        })),
-        keySig: { count: 0, sign: '' },
-        highlightFaLine: false
-      },
-      fretboard: null,
-      nodes,
-      steps,
-      geometry: { type: 'walk', positions: steps.map((s) => s.targetPos) },
-      doneCenterPrimary: '3 / 3',
-      doneCenterSub: summary,
-      explanation: `Clé de Fa figure: ${summary}.`
     };
+
+    const walkNaturalSteps = (len, minStep, maxStep, firstCandidates) => {
+      const validFirst = firstCandidates.filter(
+        (s) => !avoidSet.has(bassStaffStepToNote(s, 0).pos)
+      );
+      let cur = pickFrom(validFirst.length ? validFirst : firstCandidates, rand);
+      const out = [cur];
+      const deltas = [-3, -2, -1, -1, 1, 1, 2, 3];
+      for (let i = 1; i < len; i++) {
+        const options = deltas
+          .map((d) => cur + d)
+          .filter((nx) => nx >= minStep && nx <= maxStep && nx !== cur);
+        cur = options.length
+          ? pickFrom(options, rand)
+          : Math.max(minStep, Math.min(maxStep, cur + (cur < maxStep ? 1 : -1)));
+        out.push(cur);
+      }
+      return out;
+    };
+
+    if (kind === 'clef_landmarks') {
+      const len = pickFrom([6, 7], rand);
+      const landmarks = [-2, 1, 3, 4, 6, 7, 10];
+      const validStarts = landmarks.filter((s) => !avoidSet.has(bassStaffStepToNote(s, 0).pos));
+      let cur = pickFrom(validStarts.length ? validStarts : landmarks, rand);
+      const stepsSeq = [cur];
+
+      for (let i = 1; i < len; i++) {
+        // Guarantee Fa (step 6, 4th line) and Do4 (step 10, Middle C) or open strings appear!
+        if (i === 2 && !stepsSeq.includes(6) && cur !== 6) {
+          cur = 6;
+        } else if (i === len - 2 && !stepsSeq.includes(10) && cur >= 4 && cur !== 10) {
+          cur = 10;
+        } else {
+          const pool = [
+            ...landmarks.filter((s) => s !== cur && Math.abs(s - cur) <= 6),
+            cur + 1,
+            cur - 1,
+            cur + 2,
+            cur - 2
+          ].filter((s) => s >= -2 && s <= 10 && s !== cur);
+          cur = pickFrom(pool.length ? pool : landmarks.filter((s) => s !== cur), rand);
+        }
+        stepsSeq.push(cur);
+      }
+
+      const faName = getCanonicalNoteName(11, notation);
+      const doName = getCanonicalNoteName(0, notation);
+      return buildClefPhrase({
+        rawNotes: stepsSeq.map((step) => ({ step, acc: 0 })),
+        highlightFaLine: true,
+        eyebrow: `CLÉ DE FA · ${len}-NOTE LANDMARKS`,
+        promptHtml: `Read all <b>${len} Clé de Fa notes</b> left to right`,
+        explanationPrefix: `4th line = ${faName}, top ledger = ${doName}4`
+      });
+    }
+
+    if (kind === 'clef_ledger_focus') {
+      const len = pickFrom([6, 7], rand);
+      const startPool = [-2, -1, 0, 7, 8, 9, 10, 11, 12];
+      const validStarts = startPool.filter((s) => !avoidSet.has(bassStaffStepToNote(s, 0).pos));
+      let cur = pickFrom(validStarts.length ? validStarts : startPool, rand);
+      const highMode = cur >= 6;
+      const minS = highMode ? 5 : -2;
+      const maxS = highMode ? 12 : 5;
+      const ledgerTargets = highMode ? [9, 10, 11, 12] : [-2, -1, 0];
+      const stepsSeq = [cur];
+
+      for (let i = 1; i < len; i++) {
+        const ledgerCountSoFar = stepsSeq.filter((s) => s <= -1 || s >= 9).length;
+        if (ledgerCountSoFar < 3 && i >= len - 3) {
+          const cand = ledgerTargets.filter((s) => s !== cur);
+          cur = pickFrom(cand, rand);
+        } else {
+          const opts = [-2, -1, 1, 2]
+            .map((d) => cur + d)
+            .filter((s) => s >= minS && s <= maxS && s !== cur);
+          cur = pickFrom(opts, rand);
+        }
+        stepsSeq.push(cur);
+      }
+
+      const rawNotes = stepsSeq.map((step) => {
+        const letter = mod(4 + step, 7);
+        let acc = 0;
+        if (rand() < 0.25) {
+          if ([0, 3, 4].includes(letter)) acc = 1;
+          else if ([2, 5, 6].includes(letter) && step > -2) acc = -1;
+        }
+        return { step, acc };
+      });
+
+      return buildClefPhrase({
+        rawNotes,
+        eyebrow: `CLÉ DE FA · ${len}-NOTE LEDGER PHRASE`,
+        promptHtml: `Sight-read all <b>${len} notes</b> (watch ledger lines)`,
+        explanationPrefix: highMode
+          ? 'Upper ledger zone (Do4 = 1st ledger above)'
+          : 'Lower ledger zone (Mi1 = 1st ledger below)'
+      });
+    }
+
+    if (kind === 'clef_random_note') {
+      const len = pickFrom([6, 7], rand);
+      const targetAcc = params.accPool[0] || 0;
+
+      if (targetAcc === 0) {
+        const minS = params.minStep;
+        const maxS = Math.max(params.maxStep, minS + 6);
+        const candidates = [];
+        for (let s = minS; s <= maxS; s++) candidates.push(s);
+        const stepsSeq = walkNaturalSteps(len, minS, maxS, candidates);
+        const zoneLabel = minS < 2 ? 'LOW STAFF' : 'UPPER STAFF';
+        return buildClefPhrase({
+          rawNotes: stepsSeq.map((step) => ({ step, acc: 0 })),
+          eyebrow: `CLÉ DE FA · ${len}-NOTE ${zoneLabel}`,
+          promptHtml: `Sight-read all <b>${len} notes</b> left to right`,
+          explanationPrefix: `Clé de Fa (${zoneLabel.toLowerCase()})`
+        });
+      }
+
+      // Inline Sharps (acc = +1) or Inline Flats (acc = -1) across a 6–7 note phrase!
+      const idiomaticLetters =
+        targetAcc > 0
+          ? new Set([0, 1, 3, 4, 5]) // Do♯, Ré♯, Fa♯, Sol♯, La♯
+          : new Set([1, 2, 4, 5, 6]); // Ré♭, Mi♭, Sol♭, La♭, Si♭
+      const minS = targetAcc < 0 ? -1 : -2;
+      const maxS = 11;
+      const allSteps = [];
+      for (let s = minS; s <= maxS; s++) allSteps.push(s);
+
+      const startCands = allSteps.filter((s) => {
+        const l = mod(4 + s, 7);
+        const a = idiomaticLetters.has(l) ? targetAcc : 0;
+        return !avoidSet.has(bassStaffStepToNote(s, a).pos);
+      });
+      const stepsSeq = walkNaturalSteps(len, minS, maxS, startCands.length ? startCands : allSteps);
+
+      // Mark 3–4 idiomatic notes with targetAcc and keep the rest natural!
+      const rawNotes = stepsSeq.map((step) => ({ step, acc: 0 }));
+      const eligibleIdx = shuffle(
+        rawNotes
+          .map((n, idx) => ({ idx, letter: mod(4 + n.step, 7) }))
+          .filter((x) => idiomaticLetters.has(x.letter))
+          .map((x) => x.idx),
+        rand
+      );
+      const wantCount = Math.min(eligibleIdx.length, pickFrom([3, 4], rand));
+      for (let k = 0; k < wantCount; k++) {
+        rawNotes[eligibleIdx[k]].acc = targetAcc;
+      }
+      if (rawNotes.filter((n) => n.acc === targetAcc).length < 2) {
+        for (let i = 0; i < rawNotes.length; i++) {
+          const l = mod(4 + rawNotes[i].step, 7);
+          if (idiomaticLetters.has(l)) {
+            rawNotes[i].acc = targetAcc;
+            if (rawNotes.filter((n) => n.acc === targetAcc).length >= 2) break;
+          }
+        }
+      }
+
+      const signWord = targetAcc > 0 ? 'sharps (♯)' : 'flats (♭)';
+      return buildClefPhrase({
+        rawNotes,
+        eyebrow: `CLÉ DE FA · ${len}-NOTE ACCIDENTALS`,
+        promptHtml: `Sight-read all <b>${len} notes</b> · watch inline <b>${signWord}</b>`,
+        explanationPrefix: 'Clé de Fa phrase'
+      });
+    }
+
+    if (kind === 'clef_keysig_note') {
+      const len = 7;
+      const keyConfigs =
+        params.sign === '♯'
+          ? [
+              { count: 1, keyPos: 1 }, // Sol (1♯)
+              { count: 2, keyPos: 2 }, // Ré (2♯)
+              { count: 3, keyPos: 3 }, // La (3♯)
+              { count: 4, keyPos: 4 }  // Mi (4♯)
+            ]
+          : [
+              { count: 1, keyPos: 11 }, // Fa (1♭)
+              { count: 2, keyPos: 10 }, // Si♭ (2♭)
+              { count: 3, keyPos: 9 },  // Mi♭ (3♭)
+              { count: 4, keyPos: 8 }   // La♭ (4♭)
+            ];
+      const cfg = pickFrom(keyConfigs, rand);
+      const keySig = { count: cfg.count, sign: params.sign };
+      const keyName = getCanonicalNoteName(cfg.keyPos, notation, params.sign === '♭');
+
+      const minS = -1;
+      const maxS = 11;
+      const allSteps = [];
+      for (let s = minS; s <= maxS; s++) allSteps.push(s);
+
+      // Build a 7-note diatonic run/melody guaranteed to hit >= 2 altered key-sig notes!
+      let stepsSeq = [];
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const startCands = allSteps.filter((s) => {
+          const acc = keySigDefaultAccForLetter(mod(4 + s, 7), keySig);
+          return !avoidSet.has(bassStaffStepToNote(s, acc).pos);
+        });
+        stepsSeq = walkNaturalSteps(len, minS, maxS, startCands.length ? startCands : allSteps);
+        const alteredHits = stepsSeq.filter(
+          (s) => keySigDefaultAccForLetter(mod(4 + s, 7), keySig) !== 0
+        ).length;
+        if (alteredHits >= 2) break;
+      }
+
+      const rawNotes = stepsSeq.map((step) => ({
+        step,
+        acc: keySigDefaultAccForLetter(mod(4 + step, 7), keySig)
+      }));
+
+      return buildClefPhrase({
+        rawNotes,
+        keySig,
+        eyebrow: `CLÉ DE FA · KEY SIG (${keySig.count}${keySig.sign}) · 7 NOTES`,
+        promptHtml: `Key sig <b>${keySig.count}${keySig.sign}</b> (${keyName}) · read all <b>7 notes</b>`,
+        doneSub: `${keyName} (${keySig.count}${keySig.sign})`,
+        explanationPrefix: `In ${keyName} (${keySig.count}${keySig.sign})`
+      });
+    }
+
+    if (kind === 'clef_riff_procedural') {
+      const keyPool = [0, 1, 2, 3, 4, 8, 9, 10, 11]; // Do, Sol, Ré, La, Mi, La♭, Mi♭, Si♭, Fa
+      const keyPos = pickFrom(keyPool, rand, avoidSet);
+      const rootSpelled = chooseBestRootSpelling(keyPos, ['2', '3', '4', '5', '6', '7']);
+      const keyName = formatSpelledNote(rootSpelled, notation);
+
+      // Find the idiomatic lower/mid-staff root step for rootSpelled.letter
+      let rootStep = -2;
+      for (let s = -2; s <= 5; s++) {
+        if (mod(4 + s, 7) === rootSpelled.letter) {
+          if (s === -2 && rootSpelled.acc < 0) continue; // keep >= E1
+          rootStep = s;
+          break;
+        }
+      }
+
+      const degPatternsTriad = [
+        [
+          { d: 0, sym: '1' },
+          { d: 2, sym: '3' },
+          { d: 4, sym: '5' },
+          { d: 5, sym: '6' },
+          { d: 4, sym: '5' },
+          { d: 2, sym: '3' },
+          { d: 0, sym: '1' }
+        ],
+        [
+          { d: 0, sym: '1' },
+          { d: 2, sym: '♭3' },
+          { d: 4, sym: '5' },
+          { d: 6, sym: '♭7' },
+          { d: 4, sym: '5' },
+          { d: 2, sym: '♭3' }
+        ],
+        [
+          { d: 0, sym: '1' },
+          { d: 4, sym: '5' },
+          { d: 2, sym: '3' },
+          { d: 4, sym: '5' },
+          { d: 7, sym: '1' },
+          { d: 4, sym: '5' },
+          { d: 0, sym: '1' }
+        ],
+        [
+          { d: 0, sym: '1' },
+          { d: 2, sym: '3' },
+          { d: 4, sym: '5' },
+          { d: 6, sym: '7' },
+          { d: 7, sym: '1' },
+          { d: 4, sym: '5' }
+        ]
+      ];
+
+      const degPatternsWalk = [
+        [
+          { d: 0, sym: '1' },
+          { d: 1, sym: '2' },
+          { d: 2, sym: '3' },
+          { d: 3, sym: '4' },
+          { d: 3, sym: '♯4' },
+          { d: 4, sym: '5' },
+          { d: 0, sym: '1' }
+        ],
+        [
+          { d: 1, sym: '2' },
+          { d: 2, sym: '3' },
+          { d: 3, sym: '4' },
+          { d: 4, sym: '5' },
+          { d: 5, sym: '6' },
+          { d: 6, sym: '7' },
+          { d: 7, sym: '1' }
+        ],
+        [
+          { d: 7, sym: '1' },
+          { d: 6, sym: '♭7' },
+          { d: 5, sym: '6' },
+          { d: 5, sym: '♭6' },
+          { d: 4, sym: '5' },
+          { d: 2, sym: '3' },
+          { d: 0, sym: '1' }
+        ],
+        [
+          { d: 0, sym: '1' },
+          { d: 2, sym: '♭3' },
+          { d: 3, sym: '4' },
+          { d: 3, sym: '♯4' },
+          { d: 4, sym: '5' },
+          { d: 6, sym: '♭7' }
+        ]
+      ];
+
+      const pat = pickFrom(
+        params.style === 'triad' ? degPatternsTriad : degPatternsWalk,
+        rand
+      );
+
+      const rawNotes = pat.map((item) => {
+        const sp = toPracticalEnharmonic(spellInterval(rootSpelled, item.sym));
+        const approxStep = rootStep + item.d;
+        let bestStep = approxStep;
+        for (let delta = 0; delta <= 4; delta++) {
+          for (const cand of [approxStep + delta, approxStep - delta]) {
+            if (cand >= -2 && cand <= 12 && mod(4 + cand, 7) === sp.letter) {
+              if (cand === -2 && sp.acc < 0) continue;
+              bestStep = cand;
+              delta = 99;
+              break;
+            }
+          }
+        }
+        return { step: bestStep, acc: sp.acc };
+      });
+
+      const isTriad = params.style === 'triad';
+      return buildClefPhrase({
+        rawNotes,
+        eyebrow: isTriad
+          ? `CLÉ DE FA · ${rawNotes.length}-NOTE ARPEGGIO`
+          : `CLÉ DE FA · ${rawNotes.length}-NOTE WALKING LINE`,
+        promptHtml: isTriad
+          ? `Sight-read this <b>${rawNotes.length}-note bass groove</b> on the Circle`
+          : `Sight-read this <b>${rawNotes.length}-note walking line</b> on the Circle`,
+        doneSub: `${keyName} groove`,
+        explanationPrefix: isTriad ? `${keyName} arpeggio groove` : `${keyName} walking line`
+      });
+    }
   }
 
   // =========================================================================

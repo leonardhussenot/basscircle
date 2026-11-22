@@ -386,9 +386,9 @@ function renderStepChips() {
 
   if (currentSpec.steps.length <= 1) return;
 
-  if (currentSpec.steps.length > 6) {
+  if (currentSpec.steps.length > 6 || (currentSpec.staff && currentSpec.steps.length >= 6)) {
     const chip = document.createElement('span');
-    chip.className = 'step-chip is-current';
+    chip.className = isQuestionDone ? 'step-chip is-done' : 'step-chip is-current';
     const shownStep = Math.min(currentStepIndex + 1, currentSpec.steps.length);
     chip.textContent = isQuestionDone
       ? `${currentSpec.steps.length} / ${currentSpec.steps.length}`
@@ -1041,7 +1041,7 @@ function handleRevealAnswer() {
 
   currentStepIndex = currentSpec.steps.length;
   quizCircle.setNodes(currentNodesState);
-  playBassSequence(remainingMidis.slice(0, 5), 0.13);
+  playBassSequence(remainingMidis.slice(0, 8), 0.13);
   completeCurrentQuestion();
 }
 
