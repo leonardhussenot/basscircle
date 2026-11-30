@@ -533,25 +533,37 @@ export function renderBassFretboard(
     singleDot = null,
     twoDots = null,
     lockedStrings = [],
+    fretBox = null,
+    compact = false,
+    clearContainer = true,
     interactiveQuiz = null,
     activeMap = null,
     onTapFret = null
   } = {}
 ) {
-  container.textContent = '';
+  if (clearContainer) {
+    container.textContent = '';
+  }
   const lockedSet = new Set(lockedStrings);
+  const hasFretBox = Array.isArray(fretBox) && fretBox.length === 2;
+  const boxMin = hasFretBox ? fretBox[0] : 0;
+  const boxMax = hasFretBox ? fretBox[1] : 12;
 
-  const isTall = Boolean(interactiveQuiz);
+  const isTall = Boolean(interactiveQuiz) && !compact;
   const width = 356;
-  const height = isTall ? 120 : 100;
+  const height = compact ? 102 : isTall ? 120 : 100;
   const nutX = 46;
   const endX = 348;
   const fretCount = 12;
   const fretSpan = (endX - nutX) / fretCount;
-  const rowY = isTall ? [94, 69, 44, 19] : [78, 57, 36, 15]; // 0 = E/Mi (bottom), 3 = G/Sol (top)
+  const rowY = compact
+    ? [80, 59, 38, 17]
+    : isTall
+    ? [94, 69, 44, 19]
+    : [78, 57, 36, 15]; // 0 = E/Mi (bottom), 3 = G/Sol (top)
   const boardTop = isTall ? 9 : 8;
-  const boardBottom = isTall ? 104 : 85;
-  const fretNumY = isTall ? 115 : 95;
+  const boardBottom = compact ? 88 : isTall ? 104 : 85;
+  const fretNumY = compact ? 99 : isTall ? 115 : 95;
 
   const svg = svgEl('svg', {
     viewBox: `0 0 ${width} ${height}`,
@@ -622,6 +634,10 @@ export function renderBassFretboard(
 
   // Fret number markers along bottom
   const numberedFrets = new Set(isTall ? [1, 3, 5, 7, 9, 12] : [3, 5, 7, 9, 12]);
+  if (hasFretBox) {
+    numberedFrets.add(boxMin);
+    numberedFrets.add(boxMax);
+  }
   if (singleDot && singleDot.fret > 0) numberedFrets.add(singleDot.fret);
   if (twoDots) {
     if (twoDots.root.fret > 0) numberedFrets.add(twoDots.root.fret);
@@ -629,17 +645,57 @@ export function renderBassFretboard(
   }
   for (const f of numberedFrets) {
     const x = nutX + (f - 0.5) * fretSpan;
-    const isTargetFret = singleDot && singleDot.fret === f;
+    const inBox = hasFretBox && f >= boxMin && f <= boxMax;
+    const isTargetFret = (singleDot && singleDot.fret === f) || inBox;
     svg.appendChild(
       Object.assign(
         svgEl('text', {
           x: x.toFixed(1),
           y: String(fretNumY),
           class: isTargetFret ? 'fb-fret-num is-target' : 'fb-fret-num',
+          opacity: hasFretBox && !inBox ? '0.35' : '1',
           'text-anchor': 'middle'
         }),
         { textContent: String(f) }
       )
+    );
+  }
+
+  // Optional 4-Fret Hand Box Overlay (dims frets outside [boxMin..boxMax] & frames active hand zone)
+  if (hasFretBox) {
+    const boxLeft = boxMin <= 1 ? nutX : nutX + (boxMin - 1) * fretSpan;
+    const boxRight = nutX + boxMax * fretSpan;
+    if (boxLeft > nutX + 0.5) {
+      svg.appendChild(
+        svgEl('rect', {
+          x: String(nutX),
+          y: String(boardTop),
+          width: (boxLeft - nutX).toFixed(1),
+          height: String(boardBottom - boardTop),
+          class: 'fb-box-dim'
+        })
+      );
+    }
+    if (boxRight < endX - 0.5) {
+      svg.appendChild(
+        svgEl('rect', {
+          x: boxRight.toFixed(1),
+          y: String(boardTop),
+          width: (endX - boxRight).toFixed(1),
+          height: String(boardBottom - boardTop),
+          class: 'fb-box-dim'
+        })
+      );
+    }
+    svg.appendChild(
+      svgEl('rect', {
+        x: boxLeft.toFixed(1),
+        y: (boardTop + 0.8).toFixed(1),
+        width: (boxRight - boxLeft).toFixed(1),
+        height: (boardBottom - boardTop - 1.6).toFixed(1),
+        rx: '4',
+        class: 'fb-box-frame'
+      })
     );
   }
 
@@ -650,7 +706,7 @@ export function renderBassFretboard(
     const label = notation === 'letter' ? str.letter : str.solfege;
 
     const lblEl = svgEl('text', {
-      x: isTall ? '14' : '16',
+      x: isTall || compact ? '14' : '16',
       y: String(y),
       class: 'fb-str-label',
       opacity: isLocked ? '0.26' : '1',
@@ -660,12 +716,12 @@ export function renderBassFretboard(
     lblEl.textContent = label;
     svg.appendChild(lblEl);
 
-    if (isTall && !isLocked) {
+    if ((isTall || compact) && interactiveQuiz && !isLocked && (!hasFretBox || boxMin === 0)) {
       svg.appendChild(
         svgEl('circle', {
           cx: String(nutX - 12),
           cy: String(y),
-          r: '5.5',
+          r: compact ? '4.8' : '5.5',
           class: 'fb-open-slot'
         })
       );
@@ -861,11 +917,13 @@ export function renderBassFretboard(
         }
 
         // Generous rectangular touch cell covering the string & fret
+        const hitH = compact ? 21 : 25;
+        const isOutOfBox = hasFretBox && (f < boxMin || f > boxMax);
         const hitRect = svgEl('rect', {
           x: hitX.toFixed(1),
-          y: (y - 12.5).toFixed(1),
+          y: (y - hitH * 0.5).toFixed(1),
           width: hitW.toFixed(1),
-          height: '25',
+          height: String(hitH),
           fill: 'transparent',
           class: 'fb-hit-cell',
           role: 'button',
@@ -879,7 +937,8 @@ export function renderBassFretboard(
             midi,
             pc,
             pos: pitchClassToPos(pc),
-            isLocked: lockedSet.has(str.index)
+            isLocked: lockedSet.has(str.index),
+            isOutOfBox
           });
         });
         svg.appendChild(hitRect);

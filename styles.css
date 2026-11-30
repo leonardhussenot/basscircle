@@ -574,6 +574,30 @@ button {
   margin-top: 4px;
 }
 
+.quiz-media-wrap.is-dual-media {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quiz-media-wrap.is-dual-media .staff-svg {
+  max-height: 92px;
+}
+
+.fb-box-dim {
+  fill: #ECE7DC;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.fb-box-frame {
+  fill: none;
+  stroke: #9E472A;
+  stroke-width: 1.65;
+  stroke-dasharray: 4 2.5;
+  pointer-events: none;
+}
+
 /* CLÉ DE FA (BASS CLEF) ENGRAVED STAFF SVG */
 .staff-svg {
   width: 100%;

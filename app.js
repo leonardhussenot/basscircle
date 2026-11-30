@@ -413,9 +413,25 @@ function renderStepChips() {
 function renderQuizMedia() {
   if (!currentSpec) return;
 
+  const hasStaff = Boolean(currentSpec.staff);
+  const hasFretboard = Boolean(currentSpec.fretboard);
+
+  if (!hasStaff && !hasFretboard) {
+    quizMediaWrapEl.classList.add('is-gone');
+    quizMediaWrapEl.classList.remove('is-dual-media');
+    quizMediaWrapEl.textContent = '';
+    return;
+  }
+
+  quizMediaWrapEl.classList.remove('is-gone');
+  quizMediaWrapEl.classList.toggle('is-dual-media', hasStaff && hasFretboard);
+  quizMediaWrapEl.textContent = '';
+
   // 1. Clé de Fa Engraved Staff
-  if (currentSpec.staff) {
-    quizMediaWrapEl.classList.remove('is-gone');
+  if (hasStaff) {
+    const staffMount = hasFretboard ? document.createElement('div') : quizMediaWrapEl;
+    if (hasFretboard) quizMediaWrapEl.appendChild(staffMount);
+
     const updatedNotes = currentSpec.staff.notes.map((n, idx) => {
       let state = n.state;
       if (currentSpec.staff.notes.length > 1) {
@@ -428,23 +444,28 @@ function renderQuizMedia() {
       return { ...n, state };
     });
 
-    renderBassStaff(quizMediaWrapEl, {
+    renderBassStaff(staffMount, {
       notes: updatedNotes,
       keySig: currentSpec.staff.keySig,
       highlightFaLine: currentSpec.staff.highlightFaLine
     });
-    return;
   }
 
-  // 2. 4-String Bass Fretboard (single, shape, D&G pair, all4/subset, or sequential neck play)
-  if (currentSpec.fretboard) {
-    quizMediaWrapEl.classList.remove('is-gone');
+  // 2. 4-String Bass Fretboard (single, shape, D&G pair, all4/subset, 4-fret box, or Clé->Neck!)
+  if (hasFretboard) {
+    const neckMount = hasStaff ? document.createElement('div') : quizMediaWrapEl;
+    if (hasStaff) quizMediaWrapEl.appendChild(neckMount);
+
     const lockedStrings = currentSpec.fretboard.lockedStrings || [];
+    const fretBox = currentSpec.fretboard.fretBox || null;
+    const compact = Boolean(currentSpec.fretboard.compact || hasStaff);
 
     if (currentSpec.fretboard.mode === 'all4' || currentSpec.fretboard.mode === 'seq') {
-      renderBassFretboard(quizMediaWrapEl, {
+      renderBassFretboard(neckMount, {
         notation: settings.notation,
         lockedStrings,
+        fretBox,
+        compact,
         interactiveQuiz: {
           foundFrets: foundFretsList,
           wrongCell: neckWrongCell
@@ -455,7 +476,7 @@ function renderQuizMedia() {
             : handleReverseNeckTap(cell)
       });
     } else if (currentSpec.fretboard.mode === 'pair') {
-      renderBassFretboard(quizMediaWrapEl, {
+      renderBassFretboard(neckMount, {
         notation: settings.notation,
         lockedStrings,
         twoDots: {
@@ -475,7 +496,7 @@ function renderQuizMedia() {
         }
       });
     } else if (currentSpec.fretboard.mode === 'shape') {
-      renderBassFretboard(quizMediaWrapEl, {
+      renderBassFretboard(neckMount, {
         notation: settings.notation,
         lockedStrings,
         twoDots: {
@@ -487,7 +508,7 @@ function renderQuizMedia() {
         }
       });
     } else {
-      renderBassFretboard(quizMediaWrapEl, {
+      renderBassFretboard(neckMount, {
         notation: settings.notation,
         lockedStrings,
         singleDot: {
@@ -505,16 +526,14 @@ function renderQuizMedia() {
         }
       });
     }
-    return;
   }
-
-  quizMediaWrapEl.classList.add('is-gone');
-  quizMediaWrapEl.textContent = '';
 }
 
 function renderQuizPromptHeader() {
   quizEyebrowEl.textContent = currentSpec.eyebrow;
-  quizPromptEl.innerHTML = currentSpec.promptHtml;
+  const activeStepPrompt =
+    !isQuestionDone && currentSpec.steps[currentStepIndex]?.promptHtml;
+  quizPromptEl.innerHTML = activeStepPrompt || currentSpec.promptHtml;
   renderStepChips();
   renderQuizMedia();
 }
@@ -657,6 +676,9 @@ function rerenderCurrentQuizSettings() {
 
   quizCircle.setNodes(currentNodesState);
   if (isQuestionDone) {
+    if (Array.isArray(updatedSpec.doneSectors)) {
+      quizCircle.setSectors(updatedSpec.doneSectors);
+    }
     quizCircle.renderGeometry(updatedSpec.geometry);
     quizCircle.setHub(updatedSpec.doneCenterPrimary, updatedSpec.doneCenterSub, {
       interactive: true,
@@ -694,6 +716,10 @@ async function completeCurrentQuestion() {
     quizCircle.setNodes(currentNodesState);
   }
 
+  if (Array.isArray(currentSpec.doneSectors)) {
+    quizCircle.setSectors(currentSpec.doneSectors);
+  }
+
   renderStepChips();
   renderQuizMedia();
   quizCircle.renderGeometry(currentSpec.geometry);
@@ -707,14 +733,12 @@ async function completeCurrentQuestion() {
   quizFooterDoneEl.classList.remove('is-gone');
 
   const elapsedMs = Date.now() - questionShownAt;
+  const fluentBudgetMs = currentSpec.steps.length * 3500;
   let rating = 3;
   if (wasRevealed || mistakesOnCurrent >= 2) {
     rating = 1;
     sessionStats.not += 1;
-  } else if (
-    mistakesOnCurrent === 1 ||
-    (currentSpec.steps.length === 1 && elapsedMs > 10500)
-  ) {
+  } else if (mistakesOnCurrent === 1 || elapsedMs > fluentBudgetMs) {
     rating = 2;
     sessionStats.approx += 1;
   } else {
@@ -821,7 +845,7 @@ function handleReverseNeckTap({ stringIndex, fret, midi, pc, isLocked }) {
   }
 }
 
-function handleSeqNeckTap({ stringIndex, fret, midi, pc, isLocked }) {
+function handleSeqNeckTap({ stringIndex, fret, midi, pc, isLocked, isOutOfBox }) {
   unlockAudio();
   if (!currentSpec || currentSpec.answerSurface !== 'fretboard_seq') return;
   if (isQuestionDone) {
@@ -837,10 +861,26 @@ function handleSeqNeckTap({ stringIndex, fret, midi, pc, isLocked }) {
     return;
   }
 
+  if (isOutOfBox && currentSpec.fretboard?.fretBox) {
+    const [bMin, bMax] = currentSpec.fretboard.fretBox;
+    quizLiveHintEl.textContent = `Stay inside Frets ${bMin}–${bMax} — zero hand shift!`;
+    return;
+  }
+
   const step = currentSpec.steps[currentStepIndex];
   if (!step) return;
 
-  if (pc === step.targetPc) {
+  if (step.requireExactMidi && pc === step.targetPc && midi !== step.midiToPlay) {
+    const dir = midi < step.midiToPlay ? '1 octave higher' : '1 octave lower';
+    quizLiveHintEl.textContent = `Right note (${step.revealedPrimary}), wrong octave — play it ${dir}!`;
+    return;
+  }
+
+  const isMatch = step.requireExactMidi
+    ? midi === step.midiToPlay
+    : pc === step.targetPc;
+
+  if (isMatch) {
     neckWrongCell = null;
     foundFretsList.push({
       stringIndex,
@@ -869,6 +909,9 @@ function handleSeqNeckTap({ stringIndex, fret, midi, pc, isLocked }) {
       completeCurrentQuestion();
     } else {
       const nextStep = currentSpec.steps[currentStepIndex];
+      if (nextStep.promptHtml) {
+        quizPromptEl.innerHTML = nextStep.promptHtml;
+      }
       quizCircle.setHub(nextStep.centerLabel, nextStep.centerSub, {
         interactive: false,
         done: false
@@ -941,6 +984,9 @@ function handleQuizCircleTap(pos) {
         renderQuizMedia();
       }
       const nextStep = currentSpec.steps[currentStepIndex];
+      if (nextStep.promptHtml) {
+        quizPromptEl.innerHTML = nextStep.promptHtml;
+      }
       quizCircle.setHub(nextStep.centerLabel, nextStep.centerSub, {
         interactive: false,
         done: false

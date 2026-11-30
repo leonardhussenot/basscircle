@@ -158,12 +158,22 @@ export function getTheoryPages(notation = 'solfege') {
       `
     },
     {
-      title: 'Keys & Relatives',
+      title: 'Keys, Wedge & Modes',
       html: `
         <div class="g-card g-compact-list">
-          <h3 class="g-heading">Relative Minor ↔ Major</h3>
-          <div><b>Major → Relative Minor (vi)</b> — Jump <b>+3 steps clockwise</b> (90° right).<br/><span class="g-muted-line">${n('Do → La m · Mi♭ → Do m · La → Fa♯ m', 'C → Am · E♭ → Cm · A → F♯m')}</span></div>
-          <div><b>Minor → Relative Major (I)</b> — Jump <b>−3 steps CCW</b> (90° left).<br/><span class="g-muted-line">${n('Fa m → La♭ · Ré m → Fa · Si m → Ré', 'Fm → A♭ · Dm → F · Bm → D')}</span></div>
+          <h3 class="g-heading">6-Hour Diatonic Wedge &amp; Relatives</h3>
+          <div>Around any Major tonic <b>I</b> (0h), all 6 major/minor chords form one contiguous arc: <b>IV</b> (−1h), <b>I</b> (0h), <b>V</b> (+1h) | <b>ii</b> (+2h), <b>vi</b> (+3h), <b>iii</b> (+4h), plus <b>viiø</b> (+5h)!</div>
+          <div><b>Major ↔ Relative Minor</b> — <b>+3h CW</b> to <b>vi</b> (${n('Do → La m', 'C → Am')}) · <b>−3h CCW</b> back to <b>I</b>.</div>
+        </div>
+
+        <div class="g-card g-compact-list">
+          <h3 class="g-heading">Modal Compass <span class="g-sub">(Parent Major + 1 Color Note)</span></h3>
+          <div class="g-chips">
+            <span><b>Lydian</b> +1h Key · color <b>♯4</b> (+6h)</span>
+            <span><b>Mixolydian</b> −1h Key · color <b>♭7</b> (−2h)</span>
+            <span><b>Dorian</b> −2h Key · color <b>6</b> (+3h)</span>
+            <span><b>Phrygian</b> −4h Key · color <b>♭2</b> (−5h)</span>
+          </div>
         </div>
 
         <div class="g-card g-compact-list">
@@ -205,10 +215,10 @@ export function getTheoryPages(notation = 'solfege') {
       title: 'Walking & Voice-Leading',
       html: `
         <div class="g-card g-compact-list">
-          <h3 class="g-heading">7 → 3 Walking Bass Resolution</h3>
+          <h3 class="g-heading">Major &amp; Minor 7 → 3 Voice-Leading</h3>
           <div>When chords move <b>CCW in 4ths</b> (${n('Ré m7 → Sol 7 → Do Maj7', 'Dm7 → G7 → CMaj7')}), the <b>♭7</b> of chord A drops <b>1 fret (+5 CW)</b> into the <b>3</b> of chord B!</div>
-          <div>• <b>♭7</b> of <b>ii7</b> (= <b>1</b>) → <b>3</b> of <b>V7</b> (= <b>7</b>)</div>
-          <div>• <b>♭7</b> of <b>V7</b> (= <b>4</b>) → <b>3</b> of <b>IMaj7</b> (= <b>3</b>)</div>
+          <div>• <b>Major ii–V–I</b>: <b>♭7</b> of <b>ii7</b> (= <b>1</b>) → <b>3</b> of <b>V7</b> (= <b>7</b>); <b>♭7</b> of <b>V7</b> (= <b>4</b>) → <b>3</b> of <b>I</b></div>
+          <div>• <b>Minor iiø7–V7–i</b> (+2h → +1h → 0h): <b>♭7</b> of <b>iiø7</b> (= <b>i</b>) → <b>3</b> of <b>V7</b> (= raised <b>7</b>); <b>♭5</b> (= <b>♭6</b>) → <b>1</b> of <b>V7</b>!</div>
         </div>
 
         <div class="g-card g-compact-list">

@@ -121,9 +121,10 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_deg_fill_7th_chord', category: 'degrees', kind: 'deg_multi', params: { preset: 'random_7th' } },
     { id: 'skill_deg_fill_penta_blues', category: 'degrees', kind: 'deg_multi', params: { preset: 'penta_blues' } },
     { id: 'skill_deg_fill_chromatic12', category: 'degrees', kind: 'deg_multi', params: { preset: 'chromatic12' } },
+    { id: 'skill_deg_modal_color', category: 'degrees', kind: 'modal_contrast_degree', params: {} },
 
     // =======================================================================
-    // 3. INTERVALS & DEGREE MATH (100% Randomized Root Every Time — 14 Skills)
+    // 3. INTERVALS & DEGREE MATH (100% Randomized Root Every Time — 16 Skills)
     // =======================================================================
     { id: 'skill_iv_note_3', category: 'intervals', kind: 'interval_of_note', params: { symbol: '3' } },
     { id: 'skill_iv_note_b3', category: 'intervals', kind: 'interval_of_note', params: { symbol: '♭3' } },
@@ -140,9 +141,10 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_deg_math_7ths_5ths', category: 'intervals', kind: 'interval_of_degree_numeric', params: { group: '7ths_5ths' } },
     { id: 'skill_deg_math_inkey', category: 'intervals', kind: 'interval_of_degree_inkey', params: {} },
     { id: 'skill_iv_sharp_3rds_7ths', category: 'intervals', kind: 'iv_sharp_enharmonic_context', params: {} },
+    { id: 'skill_iv_inverse_root', category: 'intervals', kind: 'inverse_note_role_to_root', params: {} },
 
     // =======================================================================
-    // 4. CLÉ DE FA (𝄢 Bass Clef Sight-Reading — 10 Procedural Skills)
+    // 4. CLÉ DE FA (𝄢 Bass Clef Sight-Reading — 12 Procedural Skills)
     // =======================================================================
     { id: 'skill_clef_landmarks', category: 'clef', kind: 'clef_landmarks', params: {} },
     { id: 'skill_clef_low_nat', category: 'clef', kind: 'clef_random_note', params: { minStep: -2, maxStep: 4, accPool: [0] } },
@@ -154,9 +156,11 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_clef_keysig_flats', category: 'clef', kind: 'clef_keysig_note', params: { sign: '♭' } },
     { id: 'skill_clef_riff_triad', category: 'clef', kind: 'clef_riff_procedural', params: { style: 'triad' } },
     { id: 'skill_clef_riff_walk', category: 'clef', kind: 'clef_riff_procedural', params: { style: 'walk' } },
+    { id: 'skill_clef_to_neck_phrase', category: 'clef', kind: 'clef_to_fretboard_seq', params: { upperOnly: false } },
+    { id: 'skill_clef_to_dg_upper', category: 'clef', kind: 'clef_to_fretboard_seq', params: { upperOnly: true } },
 
     // =======================================================================
-    // 5. CHORDS (Constellations, Slash Chords & Relatives — 12 Skills)
+    // 5. CHORDS (Constellations, Wedge, Modes & Relatives — 15 Skills)
     // =======================================================================
     { id: 'skill_const_dom7', category: 'chords', kind: 'constellation_root', params: { quality: 'Dom7', suffix: '7', degrees: ['1', '3', '5', '♭7'] } },
     { id: 'skill_const_m7', category: 'chords', kind: 'constellation_root', params: { quality: 'm7', suffix: 'm7', degrees: ['1', '♭3', '5', '♭7'] } },
@@ -170,9 +174,12 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_rel_major', category: 'chords', kind: 'rel_major', params: {} },
     { id: 'skill_keysig_major', category: 'chords', kind: 'key_sig', params: { mode: 'major' } },
     { id: 'skill_keysig_minor', category: 'chords', kind: 'key_sig', params: { mode: 'minor' } },
+    { id: 'skill_chords_guides_to_root', category: 'chords', kind: 'guides_to_root', params: {} },
+    { id: 'skill_chords_roman_spotter', category: 'chords', kind: 'diatonic_roman_spotter', params: {} },
+    { id: 'skill_chords_modal_parent', category: 'chords', kind: 'modal_parent_and_color', params: {} },
 
     // =======================================================================
-    // 6. GROOVES (Voice-Leading, Turnarounds & Stage Bridge — 12 Skills)
+    // 6. GROOVES (Voice-Leading, Minor ii-V-i, Pivot & Chains — 16 Skills)
     // =======================================================================
     { id: 'skill_vl_ii_V', category: 'bass', kind: 'voice_leading', params: { pair: 'ii-V' } },
     { id: 'skill_vl_V_I', category: 'bass', kind: 'voice_leading', params: { pair: 'V-I' } },
@@ -186,9 +193,13 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_walk_I_IV_V', category: 'bass', kind: 'bass_progression', params: { prog: 'I-IV-V' } },
     { id: 'skill_tritone_sub', category: 'bass', kind: 'bass_tritone_sub', params: {} },
     { id: 'skill_guidetones_and_penta', category: 'bass', kind: 'bass_guides_or_penta', params: {} },
+    { id: 'skill_bass_pivot_reharm', category: 'bass', kind: 'bass_pivot_reharm', params: {} },
+    { id: 'skill_bass_minor_iiVI', category: 'bass', kind: 'minor_ii_V_i_walk', params: {} },
+    { id: 'skill_bass_minor_vl', category: 'bass', kind: 'minor_voice_leading', params: {} },
+    { id: 'skill_bass_modulation_chain', category: 'bass', kind: 'modulation_chain', params: {} },
 
     // =======================================================================
-    // 7. FRETBOARD (Full 4-String Neck Shapes, Reads & Walks — 12 Skills)
+    // 7. FRETBOARD (Full 4-String Neck Shapes, 4-Fret Boxes & Walks — 14 Skills)
     // =======================================================================
     { id: 'skill_neck_read_fret', category: 'fretboard', kind: 'neck_to_note', params: { strings: [0, 1, 2, 3], frets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] } },
     { id: 'skill_neck_read_iv_3rds', category: 'fretboard', kind: 'neck_to_interval', params: { symbols: ['3', '♭3'] } },
@@ -202,9 +213,11 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_neck_seq_dom7', category: 'fretboard', kind: 'circle_to_neck_seq', params: { mode: 'arp_dom7', lockedStrings: [] } },
     { id: 'skill_neck_seq_maj7', category: 'fretboard', kind: 'circle_to_neck_seq', params: { mode: 'arp_maj7', lockedStrings: [] } },
     { id: 'skill_neck_seq_iiVI', category: 'fretboard', kind: 'circle_to_neck_seq', params: { mode: 'ii-V-I', lockedStrings: [] } },
+    { id: 'skill_neck_box_arp', category: 'fretboard', kind: 'circle_to_neck_seq', params: { mode: 'box_arp', lockedStrings: [], boxSpan: 4 } },
+    { id: 'skill_neck_box_iiVI', category: 'fretboard', kind: 'circle_to_neck_seq', params: { mode: 'ii-V-I', lockedStrings: [], boxSpan: 4 } },
 
     // =======================================================================
-    // 8. RÉ · SOL / D & G (Zero-Deduction Upper-Strings Mastery — 14 Skills!)
+    // 8. RÉ · SOL / D & G (Zero-Deduction Upper-Strings Mastery — 17 Skills!)
     //    E & A strings are dimmed/locked so you build direct D & G reflexes!
     // =======================================================================
     { id: 'skill_dg_read_g_string', category: 'highstrings', kind: 'neck_to_note', params: { strings: [3], frets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], lockedStrings: [0, 1, 2] } },
@@ -221,7 +234,9 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_dg_shells_3_7', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'shells_3_7', lockedStrings: [0, 1] } },
     { id: 'skill_dg_arp_m7_upper', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'arp_m7', lockedStrings: [0, 1] } },
     { id: 'skill_dg_arp_dom7_upper', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'arp_dom7', lockedStrings: [0, 1] } },
-    { id: 'skill_dg_walk_iiVI_upper', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'ii-V-I', lockedStrings: [0, 1] } }
+    { id: 'skill_dg_walk_iiVI_upper', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'ii-V-I', lockedStrings: [0, 1] } },
+    { id: 'skill_dg_minor_iiVI_upper', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'minor_ii-V-i', lockedStrings: [0, 1] } },
+    { id: 'skill_dg_box_upper', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'box_upper_triad', lockedStrings: [0, 1], boxSpan: 4 } }
   ];
 }
 
@@ -2588,14 +2603,17 @@ export function instantiateQuiz(
     };
   }
 
-  // Sequential Fretboard + Circle Play (Arpeggios, 3+7 Shells on D&G, and ii-V-I Walks!)
+  // Sequential Fretboard + Circle Play (Arpeggios, 4-Fret Boxes, Minor ii-V-i, Shells & Walks!)
   if (kind === 'circle_to_neck_seq') {
-    const { mode, lockedStrings = [] } = params;
+    const { mode, lockedStrings = [], boxSpan = 0 } = params;
     const lockedSet = new Set(lockedStrings);
     const allowedStrings = [0, 1, 2, 3].filter((s) => !lockedSet.has(s));
-    const rootPos = pickFrom(ALL_12, rand, avoidSet);
     const isUpperOnly = lockedStrings.length > 0;
     const dgLabel = notation === 'letter' ? 'D & G' : 'Ré & Sol';
+
+    const rootPool =
+      mode === 'minor_ii-V-i' ? [0, 1, 2, 3, 4, 5, 6, 9, 10, 11] : ALL_12;
+    const rootPos = pickFrom(rootPool, rand, avoidSet);
 
     let stepSpecs = [];
     let promptHtml = '';
@@ -2628,9 +2646,42 @@ export function instantiateQuiz(
           noteName: formatSpelledNote(sp, notation)
         };
       });
-    } else if (mode.startsWith('arp_')) {
+    } else if (mode === 'box_upper_triad') {
+      const triadCfg = pickFrom(
+        [
+          { suffix: '', label: 'Maj triad', degrees: ['1', '3', '5'] },
+          { suffix: 'm', label: 'min triad', degrees: ['1', '♭3', '5'] },
+          { suffix: 'm7', label: 'm7 shell', degrees: ['1', '♭3', '♭7'] }
+        ],
+        rand
+      );
+      const rootSpelled = chooseBestRootSpelling(rootPos, triadCfg.degrees);
+      const chordName = formatChord(rootSpelled, triadCfg.suffix, notation);
+      donePrimary = chordName;
+      geoType = 'polygon';
+
+      stepSpecs = triadCfg.degrees.map((degSym) => {
+        const sp = toPracticalEnharmonic(spellInterval(rootSpelled, degSym));
+        return {
+          chip: degSym,
+          badge: degSym,
+          spelled: sp,
+          noteName: formatSpelledNote(sp, notation)
+        };
+      });
+      promptHtml = `Play <b>${chordName}</b> (${triadCfg.degrees.join('–')}) on <b>${dgLabel}</b>`;
+    } else if (mode === 'box_arp' || mode.startsWith('arp_')) {
       const arpCfg =
-        mode === 'arp_m7'
+        mode === 'box_arp'
+          ? pickFrom(
+              [
+                { suffix: 'm7', degrees: ['1', '♭3', '5', '♭7'] },
+                { suffix: '7', degrees: ['1', '3', '5', '♭7'] },
+                { suffix: 'Maj7', degrees: ['1', '3', '5', '7'] }
+              ],
+              rand
+            )
+          : mode === 'arp_m7'
           ? { suffix: 'm7', degrees: ['1', '♭3', '5', '♭7'] }
           : mode === 'arp_dom7'
           ? { suffix: '7', degrees: ['1', '3', '5', '♭7'] }
@@ -2651,6 +2702,30 @@ export function instantiateQuiz(
         return {
           chip: degSym,
           badge: degSym,
+          spelled: sp,
+          noteName: formatSpelledNote(sp, notation)
+        };
+      });
+    } else if (mode === 'minor_ii-V-i') {
+      const minSpelled = CIRCLE_POSITIONS[rootPos].minorAtThisPos;
+      const minKeyName = formatChord(minSpelled, 'm', notation);
+      const seq = [
+        { deg: '2', roman: 'iiø' },
+        { deg: '5', roman: 'V7' },
+        { deg: '1', roman: 'i' }
+      ];
+      eyebrow = isUpperOnly
+        ? `MINOR TURNAROUND · ${dgLabel.toUpperCase()} ONLY`
+        : 'CIRCLE → NECK · MINOR iiø–V7–i';
+      promptHtml = `Walk minor <b>iiø → V7 → i</b> in <b>${minKeyName}</b> on <b>${dgLabel}</b>`;
+      geoType = 'walk';
+      donePrimary = `${minKeyName} iiø–V–i`;
+
+      stepSpecs = seq.map((it) => {
+        const sp = toPracticalEnharmonic(spellInterval(minSpelled, it.deg));
+        return {
+          chip: it.roman,
+          badge: it.roman,
           spelled: sp,
           noteName: formatSpelledNote(sp, notation)
         };
@@ -2686,6 +2761,35 @@ export function instantiateQuiz(
       });
     }
 
+    // Optional 4-Fret Hand Box Constraint (guarantees every step has a valid fret inside [boxMin..boxMax]!)
+    let fretBox = null;
+    if (boxSpan > 0) {
+      const findBoxes = (span) => {
+        const valid = [];
+        for (let fMin = 1; fMin <= 12 - span + 1; fMin++) {
+          const fMax = fMin + span - 1;
+          const allFit = stepSpecs.every((item) =>
+            allowedStrings.some((s) => {
+              const pc = item.spelled.pc;
+              for (let f = fMin; f <= fMax; f++) {
+                if (mod(BASS_STRINGS[s].pc + f, 12) === pc) return true;
+              }
+              return false;
+            })
+          );
+          if (allFit) valid.push([fMin, fMax]);
+        }
+        return valid;
+      };
+      const boxes = findBoxes(boxSpan);
+      const fallbackBoxes = boxes.length ? boxes : findBoxes(boxSpan + 1);
+      fretBox = pickFrom(fallbackBoxes, rand);
+      eyebrow = isUpperOnly
+        ? `4-FRET BOX (${fretBox[0]}–${fretBox[1]}) · ${dgLabel.toUpperCase()}`
+        : `POSITION BOX · FRETS ${fretBox[0]}–${fretBox[1]} ONLY`;
+      promptHtml = `${promptHtml} <span class="q-badge">Frets ${fretBox[0]}–${fretBox[1]}</span>`;
+    }
+
     const highlightMap = {};
     if (!isBlind || mode === 'shells_3_7') {
       highlightMap[rootPos] = {
@@ -2699,22 +2803,42 @@ export function instantiateQuiz(
 
     const steps = stepSpecs.map((item, idx) => {
       const pc = item.spelled.pc;
-      const prefStr = allowedStrings[Math.min(allowedStrings.length - 1, idx)];
-      let bestStr = prefStr;
-      let bestFret = mod(pc - BASS_STRINGS[prefStr].pc, 12);
-      for (const s of allowedStrings) {
-        const f = mod(pc - BASS_STRINGS[s].pc, 12);
-        if (f >= 1 && f <= 9) {
-          bestStr = s;
-          bestFret = f;
-          break;
+      let bestStr = allowedStrings[Math.min(allowedStrings.length - 1, idx)];
+      let bestFret = mod(pc - BASS_STRINGS[bestStr].pc, 12);
+
+      if (fretBox) {
+        for (const s of allowedStrings) {
+          let matched = false;
+          for (let f = fretBox[0]; f <= fretBox[1]; f++) {
+            if (mod(BASS_STRINGS[s].pc + f, 12) === pc) {
+              bestStr = s;
+              bestFret = f;
+              matched = true;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+      } else {
+        for (const s of allowedStrings) {
+          const f = mod(pc - BASS_STRINGS[s].pc, 12);
+          if (f >= 1 && f <= 9) {
+            bestStr = s;
+            bestFret = f;
+            break;
+          }
         }
       }
+
       return {
         targetPos: item.spelled.pos,
         targetPc: pc,
         centerLabel: item.chip,
-        centerSub: isUpperOnly ? dgLabel : 'Tap on neck',
+        centerSub: fretBox
+          ? `Frets ${fretBox[0]}–${fretBox[1]}`
+          : isUpperOnly
+          ? dgLabel
+          : 'Tap on neck',
         stepChipLabel: item.chip,
         revealedPrimary: item.noteName,
         revealedSub: item.badge,
@@ -2740,14 +2864,778 @@ export function instantiateQuiz(
       staff: null,
       fretboard: {
         mode: 'seq',
-        lockedStrings
+        lockedStrings,
+        fretBox
       },
       nodes,
       steps,
       geometry,
       doneCenterPrimary: donePrimary,
-      doneCenterSub: isUpperOnly ? dgLabel : 'Neck + Circle!',
-      explanation: `${donePrimary}: ${noteTrail}.`
+      doneCenterSub: fretBox
+        ? `Box ${fretBox[0]}–${fretBox[1]} ✓`
+        : isUpperOnly
+        ? dgLabel
+        : 'Neck + Circle!',
+      explanation: fretBox
+        ? `${donePrimary} inside Frets ${fretBox[0]}–${fretBox[1]} (zero shift): ${noteTrail}.`
+        : `${donePrimary}: ${noteTrail}.`
+    };
+  }
+
+  // =========================================================================
+  // NEW UPGRADES: BIDIRECTIONAL PIVOTS, MODES, DIATONIC WEDGE, CLÉ->NECK & CHAINS
+  // =========================================================================
+
+  // 1. Contrastive Modal Color Degree (Dorian 6 vs ♭6, Mixolydian ♭7 vs 7, Lydian ♯4 vs 4, Phrygian ♭2 vs 2)
+  if (kind === 'modal_contrast_degree') {
+    const modalPairs = [
+      {
+        modeName: 'Dorian',
+        sym: '6',
+        foilMode: 'Aeolian (Nat. Minor)',
+        foilSym: '♭6',
+        tip: 'Dorian = minor triad + bright natural 6 (+3h CW, vs ♭6 at −4h CCW)'
+      },
+      {
+        modeName: 'Mixolydian',
+        sym: '♭7',
+        foilMode: 'Ionian (Major)',
+        foilSym: '7',
+        tip: 'Mixolydian = major triad + dominant ♭7 (−2h CCW, vs 7 at +5h CW)'
+      },
+      {
+        modeName: 'Lydian',
+        sym: '♯4',
+        foilMode: 'Ionian (Major)',
+        foilSym: '4',
+        tip: 'Lydian = major triad + raised ♯4 (+6h opposite 1, vs 4 at −1h CCW)'
+      },
+      {
+        modeName: 'Phrygian',
+        sym: '♭2',
+        foilMode: 'Aeolian (Minor)',
+        foilSym: '2',
+        tip: 'Phrygian = minor triad + dark ♭2 (−5h CCW, vs 2 at +2h CW)'
+      }
+    ];
+    const m = pickFrom(modalPairs, rand);
+    const iv = INTERVALS[m.sym];
+    const foilIv = INTERVALS[m.foilSym];
+    const rootPos = pickFrom(ALL_12, rand, avoidSet);
+    const targetPos = mod(rootPos + iv.circleOffset, 12);
+    const foilPos = mod(rootPos + foilIv.circleOffset, 12);
+    const nodes = makeBlankDegreeNodes(rootPos);
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: rootPos,
+      answerSurface: 'circle',
+      eyebrow: 'MODAL MINIMAL PAIR · DEGREES',
+      promptHtml: `Characteristic <b>${m.modeName}</b> color degree <span class="q-sub">(vs ${m.foilMode})</span>`,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps: [
+        {
+          targetPos,
+          centerLabel: m.modeName,
+          centerSub: `vs ${m.foilSym}`,
+          stepChipLabel: m.sym,
+          revealedPrimary: m.sym,
+          revealedSub: m.modeName,
+          midiToPlay: bassMidiForPos(rootPos, 36) + iv.semitones
+        }
+      ],
+      revealExtraNodes: [
+        { pos: foilPos, mode: 'source', primary: m.foilSym, subBadge: 'foil' }
+      ],
+      geometry: { type: 'arc', fromPos: rootPos, toPos: targetPos },
+      doneCenterPrimary: m.sym,
+      doneCenterSub: `${m.modeName} color`,
+      explanation: m.tip
+    };
+  }
+
+  // 2. Inverse Retrieval: Note + Harmonic Role -> Find the Chord Root (1)!
+  if (kind === 'inverse_note_role_to_root') {
+    const sym = pickFrom(['3', '♭3', '♭7', '7', '5', '6', '♭5'], rand);
+    const iv = INTERVALS[sym];
+    const rootPos = pickFrom(ALL_12, rand, avoidSet);
+    const rootSpelled = chooseBestRootSpelling(rootPos, [sym]);
+    const bassSpelled = toPracticalEnharmonic(spellInterval(rootSpelled, sym));
+    const bassPos = bassSpelled.pos;
+    const bassName = formatSpelledNote(bassSpelled, notation);
+    const rootName = formatSpelledNote(rootSpelled, notation);
+    const invDelta = formatCircleStepDelta(mod(-iv.circleOffset, 12));
+
+    const nodes = makeNoteWheelNodes(notation, {
+      isBlind,
+      highlightMap: {
+        [bassPos]: {
+          mode: 'source',
+          primary: bassName,
+          secondary: '',
+          subBadge: sym,
+          showEvenWhenBlind: true
+        }
+      }
+    });
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: rootPos,
+      answerSurface: 'circle',
+      eyebrow: 'INVERSE PIVOT · NOTE → ROOT',
+      promptHtml: `<b>${bassName}</b> is the <b>${iv.name}</b> <span class="q-badge">${sym}</span> · tap the <b>Root (1)</b>`,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps: [
+        {
+          targetPos: rootPos,
+          centerLabel: 'Root?',
+          centerSub: `${bassName} = ${sym}`,
+          stepChipLabel: '1',
+          revealedPrimary: rootName,
+          revealedSub: '1',
+          midiToPlay: bassMidiForPos(rootPos, 35)
+        }
+      ],
+      geometry: { type: 'arc', fromPos: bassPos, toPos: rootPos },
+      doneCenterPrimary: rootName,
+      doneCenterSub: `${bassName} = ${sym} (${invDelta})`,
+      explanation: `Since ${sym} is ${formatCircleStepDelta(iv.circleOffset)} from 1, invert (${invDelta}) from ${bassName} → Root ${rootName}.`
+    };
+  }
+
+  // 3. Direct Visuomotor Sight-Reading: Clé de Fa (6 notes) -> Bass Fretboard (Full Neck or Ré·Sol Only!)
+  if (kind === 'clef_to_fretboard_seq') {
+    const len = 6;
+    const isUpperOnly = Boolean(params.upperOnly);
+    const lockedStrings = isUpperOnly ? [0, 1] : [];
+    const allowedStrings = isUpperOnly ? [2, 3] : [0, 1, 2, 3];
+    const dgLabel = notation === 'letter' ? 'D & G' : 'Ré & Sol';
+
+    // Upper mode stays in steps 4..12 (MIDI 38..52, 100% playable on D & G frets 0..12!)
+    // Full mode spans steps -2..10 (MIDI 28..48, 100% playable across E-A-D-G frets 0..12!)
+    const minS = isUpperOnly ? 4 : -2;
+    const maxS = isUpperOnly ? 12 : 10;
+    const stepCandidates = [];
+    for (let s = minS; s <= maxS; s++) stepCandidates.push(s);
+
+    const validStarts = stepCandidates.filter(
+      (s) => !avoidSet.has(bassStaffStepToNote(s, 0).pos)
+    );
+    let cur = pickFrom(validStarts.length ? validStarts : stepCandidates, rand);
+    const stepsSeq = [cur];
+    const deltas = [-2, -1, -1, 1, 1, 2, 3];
+    for (let i = 1; i < len; i++) {
+      const opts = deltas
+        .map((d) => cur + d)
+        .filter((nx) => nx >= minS && nx <= maxS && nx !== cur);
+      cur = opts.length ? pickFrom(opts, rand) : minS + ((cur - minS + 1) % (maxS - minS + 1));
+      stepsSeq.push(cur);
+    }
+
+    // Add 1–2 idiomatic accidentals for authentic sight-reading without overloading
+    const rawNotes = stepsSeq.map((step) => {
+      const letter = mod(4 + step, 7);
+      let acc = 0;
+      if (rand() < 0.28) {
+        if ([0, 3, 4].includes(letter)) acc = 1;
+        else if ([2, 5, 6].includes(letter) && step > -2 && !(isUpperOnly && step === 4)) acc = -1;
+      }
+      return { step, acc };
+    });
+
+    const parsed = rawNotes.map(({ step, acc }) => bassStaffStepToNote(step, acc));
+    const labeledRaw = rawNotes.map((n, idx) => ({
+      ...n,
+      doneLabel: notation === 'letter' ? parsed[idx].letterName : parsed[idx].solfege
+    }));
+    const staffNotes = prepareStaffMeasureNotes(labeledRaw, { count: 0, sign: '' });
+    const nodes = makeNoteWheelNodes(notation, { isBlind });
+
+    const steps = parsed.map((inf, idx) => {
+      const lbl = notation === 'letter' ? inf.letterName : inf.solfege;
+      // Pick exact-register demoString + demoFret (openMidi + fret === inf.midi, 0 <= fret <= 12)
+      let bestStr = allowedStrings[0];
+      let bestFret = 0;
+      for (const s of allowedStrings) {
+        const f = inf.midi - BASS_STRINGS[s].openMidi;
+        if (f >= 0 && f <= 12) {
+          bestStr = s;
+          bestFret = f;
+          if (f >= 1 && f <= 9) break;
+        }
+      }
+
+      return {
+        targetPos: inf.pos,
+        targetPc: inf.pc,
+        requireExactMidi: true,
+        centerLabel: `Note ${idx + 1}`,
+        centerSub: isUpperOnly ? `on ${dgLabel}` : 'Tap fret',
+        stepChipLabel: `${idx + 1}`,
+        revealedPrimary: lbl,
+        revealedSub: `#${idx + 1}`,
+        demoString: bestStr,
+        demoFret: bestFret,
+        midiToPlay: inf.midi
+      };
+    });
+
+    const summary = steps.map((s) => s.revealedPrimary).join(' → ');
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: parsed[0].pos,
+      answerSurface: 'fretboard_seq',
+      eyebrow: isUpperOnly
+        ? `CLÉ DE FA → ${dgLabel.toUpperCase()} NECK`
+        : 'CLÉ DE FA → BASS FRETBOARD',
+      promptHtml: isUpperOnly
+        ? `Play all <b>6 notes</b> directly on <b>${dgLabel}</b>`
+        : `Sight-read all <b>6 notes</b> directly onto the <b>neck</b>`,
+      staff: {
+        notes: staffNotes,
+        keySig: { count: 0, sign: '' },
+        highlightFaLine: false
+      },
+      fretboard: {
+        mode: 'seq',
+        lockedStrings,
+        compact: true
+      },
+      nodes,
+      steps,
+      geometry: { type: 'walk', positions: steps.map((s) => s.targetPos) },
+      doneCenterPrimary: '6 / 6',
+      doneCenterSub: isUpperOnly ? `𝄢 → ${dgLabel}` : '𝄢 → Neck',
+      explanation: `Direct sight-reading: ${summary}.`
+    };
+  }
+
+  // 4. Rootless 2-Note Guide-Tone Shell -> Tap Bass Root (1)
+  if (kind === 'guides_to_root') {
+    const qualities = [
+      { quality: 'Dom7', suffix: '7', g3: '3', g7: '♭7' },
+      { quality: 'm7', suffix: 'm7', g3: '♭3', g7: '♭7' },
+      { quality: 'Maj7', suffix: 'Maj7', g3: '3', g7: '7' }
+    ];
+    const q = pickFrom(qualities, rand);
+    const rootPos = pickFrom(ALL_12, rand, avoidSet);
+    const rootSpelled = chooseBestRootSpelling(rootPos, [q.g3, q.g7]);
+    const sp3 = toPracticalEnharmonic(spellInterval(rootSpelled, q.g3));
+    const sp7 = toPracticalEnharmonic(spellInterval(rootSpelled, q.g7));
+
+    const rootName = formatSpelledNote(rootSpelled, notation);
+    const n3 = formatSpelledNote(sp3, notation);
+    const n7 = formatSpelledNote(sp7, notation);
+    const chordName = formatChord(rootSpelled, q.suffix, notation);
+
+    const nodes = makeNoteWheelNodes(notation, {
+      isBlind,
+      highlightMap: {
+        [sp3.pos]: { mode: 'source', primary: n3, secondary: '', subBadge: q.g3, showEvenWhenBlind: true },
+        [sp7.pos]: { mode: 'source', primary: n7, secondary: '', subBadge: q.g7, showEvenWhenBlind: true }
+      }
+    });
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: rootPos,
+      answerSurface: 'circle',
+      eyebrow: `GUIDE-TONE SHELL → BASS ROOT`,
+      promptHtml: `Shell <b>${n3}</b> <span class="q-badge">${q.g3}</span> + <b>${n7}</b> <span class="q-badge">${q.g7}</span> · tap <b>Root (1)</b>`,
+      staff: null,
+      fretboard: null,
+      initialGeometry: { type: 'arc', fromPos: sp3.pos, toPos: sp7.pos },
+      nodes,
+      steps: [
+        {
+          targetPos: rootPos,
+          centerLabel: 'Root?',
+          centerSub: `${q.quality} shell`,
+          stepChipLabel: '1',
+          revealedPrimary: rootName,
+          revealedSub: '1',
+          midiToPlay: bassMidiForPos(rootPos, 35)
+        }
+      ],
+      geometry: { type: 'polygon', positions: [rootPos, sp3.pos, sp7.pos] },
+      doneCenterPrimary: chordName,
+      doneCenterSub: `${n3} + ${n7}`,
+      explanation: `${n3} (${q.g3}) + ${n7} (${q.g7}) are the guide tones of ${chordName} — drop ${rootName} in the bass!`
+    };
+  }
+
+  // 5. 6-Hour Diatonic Wedge Spotter (Roman Numeral ii, iii, IV, V, vi, viiø -> Chord Root)
+  if (kind === 'diatonic_roman_spotter') {
+    const functions = [
+      { roman: 'ii', deg: '2', suffix: 'm7', offsetDesc: '+2h CW (minor sector)' },
+      { roman: 'iii', deg: '3', suffix: 'm7', offsetDesc: '+4h CW (minor sector)' },
+      { roman: 'IV', deg: '4', suffix: 'Maj7', offsetDesc: '−1h CCW (major sector)' },
+      { roman: 'V', deg: '5', suffix: '7', offsetDesc: '+1h CW (major sector)' },
+      { roman: 'vi', deg: '6', suffix: 'm7', offsetDesc: '+3h CW (relative minor)' },
+      { roman: 'viiø', deg: '7', suffix: 'm7♭5', offsetDesc: '+5h CW (leading-tone half-dim)' }
+    ];
+    const fn = pickFrom(functions, rand);
+    const keyPos = pickFrom([0, 1, 2, 3, 4, 8, 9, 10, 11], rand, avoidSet);
+    const keySpelled = chooseBestRootSpelling(keyPos, ['2', '3', '4', '5', '6', '7']);
+    const targetSpelled = toPracticalEnharmonic(spellInterval(keySpelled, fn.deg));
+    const keyName = formatSpelledNote(keySpelled, notation);
+    const chordLabel = formatChord(targetSpelled, fn.suffix, notation);
+    const targetPos = targetSpelled.pos;
+
+    // 6-hour contiguous diatonic wedge [IV, I, V, ii, vi, iii]
+    const wedgeSectors = [-1, 0, 1, 2, 3, 4].map((d) => mod(keyPos + d, 12));
+
+    const nodes = makeNoteWheelNodes(notation, {
+      isBlind,
+      highlightMap: isBlind
+        ? {}
+        : { [keyPos]: { mode: 'anchor', primary: keyName, secondary: '', subBadge: 'I' } }
+    });
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: keyPos,
+      answerSurface: 'circle',
+      eyebrow: 'DIATONIC WEDGE · ROMAN FUNCTION',
+      promptHtml: `In <b>${keyName} major</b>: tap chord <b>${fn.roman}</b>`,
+      staff: null,
+      fretboard: null,
+      doneSectors: wedgeSectors,
+      nodes,
+      steps: [
+        {
+          targetPos,
+          centerLabel: fn.roman,
+          centerSub: `in ${keyName}`,
+          stepChipLabel: fn.roman,
+          revealedPrimary: chordLabel,
+          revealedSub: fn.roman,
+          midiToPlay: bassMidiForPos(targetPos, 35)
+        }
+      ],
+      revealExtraNodes: isBlind
+        ? [{ pos: keyPos, mode: 'anchor', primary: keyName, subBadge: 'I' }]
+        : [],
+      geometry: { type: 'arc', fromPos: keyPos, toPos: targetPos },
+      doneCenterPrimary: chordLabel,
+      doneCenterSub: `${fn.roman} in ${keyName}`,
+      explanation: `In ${keyName}, ${fn.roman} is ${chordLabel} (${fn.offsetDesc} inside the 6-hour diatonic wedge).`
+    };
+  }
+
+  // 6. Modal Parent Key + Characteristic Bass Color Tone (2-Step Contrastive Drill)
+  if (kind === 'modal_parent_and_color') {
+    const modeDefs = [
+      {
+        name: 'Dorian',
+        parentDelta: -2,
+        degInParent: 'ii',
+        colorDeg: '6',
+        contrastNote: 'natural 6 (vs ♭6 in Aeolian)'
+      },
+      {
+        name: 'Mixolydian',
+        parentDelta: -1,
+        degInParent: 'V',
+        colorDeg: '♭7',
+        contrastNote: '♭7 (vs 7 in Ionian)'
+      },
+      {
+        name: 'Lydian',
+        parentDelta: 1,
+        degInParent: 'IV',
+        colorDeg: '♯4',
+        contrastNote: '♯4 (vs 4 in Ionian)'
+      },
+      {
+        name: 'Phrygian',
+        parentDelta: -4,
+        degInParent: 'iii',
+        colorDeg: '♭2',
+        contrastNote: '♭2 (vs 2 in Aeolian)'
+      }
+    ];
+    const m = pickFrom(modeDefs, rand);
+    const modalRootPos = pickFrom([0, 1, 2, 3, 4, 8, 9, 10, 11], rand, avoidSet);
+    const parentPos = mod(modalRootPos + m.parentDelta, 12);
+
+    const parentSpelled = chooseBestRootSpelling(parentPos, ['2', '3', '4', '5', '6', '7']);
+    const modalRootSpelled = chooseBestRootSpelling(modalRootPos, [m.colorDeg]);
+    const colorSpelled = toPracticalEnharmonic(spellInterval(modalRootSpelled, m.colorDeg));
+
+    const modalRootName = formatSpelledNote(modalRootSpelled, notation);
+    const parentName = formatSpelledNote(parentSpelled, notation);
+    const colorName = formatSpelledNote(colorSpelled, notation);
+    const baseMidi = bassMidiForPos(modalRootPos, 35);
+    const colorMidi = baseMidi + INTERVALS[m.colorDeg].semitones;
+
+    const nodes = makeNoteWheelNodes(notation, {
+      isBlind,
+      highlightMap: {
+        [modalRootPos]: {
+          mode: 'anchor',
+          primary: modalRootName,
+          secondary: '',
+          subBadge: '1',
+          showEvenWhenBlind: true
+        }
+      }
+    });
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: modalRootPos,
+      answerSurface: 'circle',
+      eyebrow: `MODAL COMPASS · ${m.name.toUpperCase()}`,
+      promptHtml: `<b>${modalRootName} ${m.name}</b>: tap <b>Parent Major</b> → <b>${m.colorDeg} color note</b>`,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps: [
+        {
+          targetPos: parentPos,
+          centerLabel: 'Parent',
+          centerSub: `${formatCircleStepDelta(mod(m.parentDelta, 12))}`,
+          stepChipLabel: 'Key',
+          revealedPrimary: parentName,
+          revealedSub: 'Key',
+          midiToPlay: bassMidiForPos(parentPos, 35)
+        },
+        {
+          targetPos: colorSpelled.pos,
+          centerLabel: `Color ${m.colorDeg}`,
+          centerSub: `of ${modalRootName}`,
+          stepChipLabel: m.colorDeg,
+          revealedPrimary: colorName,
+          revealedSub: m.colorDeg,
+          midiToPlay: colorMidi
+        }
+      ],
+      geometry: { type: 'two-hop', fromPos: modalRootPos, midPos: parentPos, toPos: colorSpelled.pos },
+      doneCenterPrimary: `${modalRootName} ${m.name.slice(0, 3)}.`,
+      doneCenterSub: `Key ${parentName} · ${m.colorDeg}=${colorName}`,
+      explanation: `${modalRootName} ${m.name} = ${m.degInParent} of ${parentName} major (${formatCircleStepDelta(mod(m.parentDelta, 12))}), defined by ${m.contrastNote} = ${colorName}.`
+    };
+  }
+
+  // 7. Common-Tone Bass Pedal Reharmonization (1 Bass Note -> 3 Different Chords!)
+  if (kind === 'bass_pivot_reharm') {
+    const pedalPos = pickFrom(ALL_12, rand, avoidSet);
+    const pedalSpelled = chooseBestRootSpelling(pedalPos, []);
+    const pedalName = formatSpelledNote(pedalSpelled, notation);
+
+    const roleTriplets = [
+      [
+        { role: '5', qual: 'Maj7' },
+        { role: '♭7', qual: '7' },
+        { role: '3', qual: 'Maj7' }
+      ],
+      [
+        { role: '5', qual: 'm7' },
+        { role: '♭3', qual: 'm7' },
+        { role: '♭7', qual: '7' }
+      ]
+    ];
+    const roles = pickFrom(roleTriplets, rand);
+
+    const nodes = makeNoteWheelNodes(notation, {
+      isBlind,
+      highlightMap: {
+        [pedalPos]: {
+          mode: 'anchor',
+          primary: pedalName,
+          secondary: '',
+          subBadge: 'pedal',
+          showEvenWhenBlind: true
+        }
+      }
+    });
+
+    const steps = roles.map((r) => {
+      const iv = INTERVALS[r.role];
+      const rPos = mod(pedalPos - iv.circleOffset, 12);
+      const rSpelled = chooseBestRootSpelling(rPos, [r.role]);
+      const chName = formatChord(rSpelled, r.qual, notation);
+      return {
+        targetPos: rPos,
+        centerLabel: `${pedalName} = ${r.role}`,
+        centerSub: `Tap ${r.qual} root`,
+        stepChipLabel: `as ${r.role}`,
+        revealedPrimary: chName,
+        revealedSub: `/${pedalName}`,
+        midiToPlay: bassMidiForPos(rPos, 35)
+      };
+    });
+
+    const summary = steps.map((s) => `${s.revealedPrimary}/${pedalName}`).join(' → ');
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: pedalPos,
+      answerSurface: 'circle',
+      eyebrow: 'PEDAL POINT REHARMONIZATION',
+      promptHtml: `Hold <b>${pedalName}</b> in the bass · tap roots where <b>${pedalName}</b> is <b>${roles.map((r) => r.role).join(' → ')}</b>`,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps,
+      geometry: { type: 'polygon', positions: [pedalPos, ...steps.map((s) => s.targetPos)] },
+      doneCenterPrimary: `/${pedalName}`,
+      doneCenterSub: '3 reharms!',
+      explanation: `Holding ${pedalName} in the bass outlines ${summary}.`
+    };
+  }
+
+  // 8. Minor Key Turnaround: iiø7 -> V7 -> i (+2h -> +1h -> 0h CCW Cascade)
+  if (kind === 'minor_ii_V_i_walk') {
+    const minorPos = pickFrom([0, 1, 2, 3, 4, 5, 6, 9, 10, 11], rand, avoidSet);
+    const minSpelled = CIRCLE_POSITIONS[minorPos].minorAtThisPos;
+    const minKeyName = formatChord(minSpelled, 'm', notation);
+
+    const iiSpelled = toPracticalEnharmonic(spellInterval(minSpelled, '2'));
+    const vSpelled = toPracticalEnharmonic(spellInterval(minSpelled, '5'));
+
+    const iiChord = formatChord(iiSpelled, 'm7♭5', notation);
+    const vChord = formatChord(vSpelled, '7', notation);
+    const iChord = minKeyName;
+
+    const nodes = makeNoteWheelNodes(notation, { isBlind });
+    const steps = [
+      {
+        targetPos: iiSpelled.pos,
+        centerLabel: 'iiø7',
+        centerSub: `in ${minKeyName}`,
+        stepChipLabel: 'iiø7',
+        revealedPrimary: iiChord,
+        revealedSub: 'iiø',
+        midiToPlay: bassMidiForPos(iiSpelled.pos, 35)
+      },
+      {
+        targetPos: vSpelled.pos,
+        centerLabel: 'V7',
+        centerSub: `in ${minKeyName}`,
+        stepChipLabel: 'V7',
+        revealedPrimary: vChord,
+        revealedSub: 'V7',
+        midiToPlay: bassMidiForPos(vSpelled.pos, 35)
+      },
+      {
+        targetPos: minorPos,
+        centerLabel: 'i',
+        centerSub: 'Minor tonic',
+        stepChipLabel: 'i',
+        revealedPrimary: iChord,
+        revealedSub: 'i',
+        midiToPlay: bassMidiForPos(minorPos, 35)
+      }
+    ];
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: minorPos,
+      answerSurface: 'circle',
+      eyebrow: 'MINOR TURNAROUND · iiø7 → V7 → i',
+      promptHtml: `Walk minor <b>iiø7 → V7 → i</b> in <b>${minKeyName}</b>`,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps,
+      geometry: { type: 'walk', positions: steps.map((s) => s.targetPos) },
+      doneCenterPrimary: minKeyName,
+      doneCenterSub: 'iiø7 → V7 → i',
+      explanation: `Minor iiø7–V7–i cascades CCW (+2h → +1h → 0h): ${iiChord} → ${vChord} → ${iChord}.`
+    };
+  }
+
+  // 9. Minor Voice-Leading (iiø7 -> V7: ♭7->3 or ♭5->1; V7 -> i: 3->1 leading tone!)
+  if (kind === 'minor_voice_leading') {
+    const minorPos = pickFrom([0, 1, 2, 3, 4, 5, 6, 9, 10, 11], rand, avoidSet);
+    const minSpelled = CIRCLE_POSITIONS[minorPos].minorAtThisPos;
+    const minKeyName = formatChord(minSpelled, 'm', notation);
+    const iiSpelled = toPracticalEnharmonic(spellInterval(minSpelled, '2'));
+    const vSpelled = toPracticalEnharmonic(spellInterval(minSpelled, '5'));
+
+    const iiName = formatChord(iiSpelled, 'm7♭5', notation);
+    const vName = formatChord(vSpelled, '7', notation);
+
+    const useB7to3 = rand() < 0.55;
+    const fromSpelled = useB7to3
+      ? spellInterval(minSpelled, '1') // ♭7 of iiø7 IS the minor tonic i!
+      : toPracticalEnharmonic(spellInterval(minSpelled, '♭6')); // ♭5 of iiø7 = ♭6 of minor!
+    const toSpelled = useB7to3
+      ? toPracticalEnharmonic(spellInterval(minSpelled, '7')) // 3 of V7 = raised 7 leading tone!
+      : vSpelled; // 1 of V7!
+
+    const fromRole = useB7to3 ? '♭7' : '♭5';
+    const toRole = useB7to3 ? '3' : '1';
+    const fromNote = formatSpelledNote(fromSpelled, notation);
+    const toNote = formatSpelledNote(toSpelled, notation);
+    const fromMidi = bassMidiForPos(fromSpelled.pos, 39);
+    const toMidi = fromMidi - 1;
+    const nodes = makeNoteWheelNodes(notation, { isBlind });
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: minorPos,
+      answerSurface: 'circle',
+      eyebrow: 'MINOR VOICE-LEADING · HALF-STEP PULL',
+      promptHtml: `In <b>${minKeyName}</b> (<b>${iiName} → ${vName}</b>): resolve <b>${fromRole}</b> → <b>${toRole}</b>`,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps: [
+        {
+          targetPos: fromSpelled.pos,
+          centerLabel: fromRole,
+          centerSub: `of ${iiName}`,
+          stepChipLabel: fromRole,
+          revealedPrimary: fromNote,
+          revealedSub: fromRole,
+          midiToPlay: fromMidi
+        },
+        {
+          targetPos: toSpelled.pos,
+          centerLabel: toRole,
+          centerSub: `of ${vName}`,
+          stepChipLabel: toRole,
+          revealedPrimary: toNote,
+          revealedSub: toRole,
+          midiToPlay: toMidi
+        }
+      ],
+      geometry: { type: 'arc', fromPos: fromSpelled.pos, toPos: toSpelled.pos },
+      doneCenterPrimary: `${fromNote}→${toNote}`,
+      doneCenterSub: '−1 fret (+5 CW)',
+      explanation: `In ${minKeyName}, ${fromRole} of ${iiName} (${fromNote}) drops 1 fret (+5 CW) into ${toRole} of ${vName} (${toNote})!`
+    };
+  }
+
+  // 10. 5-Step Continuous Bandstand Modulation Chain (Each answer becomes the next anchor!)
+  if (kind === 'modulation_chain') {
+    const startPos = pickFrom(ALL_12, rand, avoidSet);
+    const startName = getCanonicalNoteName(startPos, notation);
+
+    const opsPool = [
+      {
+        tag: '♭7',
+        delta: -2,
+        promptFn: (prev) => `From <b>${prev}</b> → tap its <b>Minor 7th (♭7)</b>`,
+        hub: '→ ♭7'
+      },
+      {
+        tag: '3',
+        delta: 4,
+        promptFn: (prev) => `From <b>${prev}</b> → tap its <b>Major 3rd (3)</b>`,
+        hub: '→ 3'
+      },
+      {
+        tag: '♭3',
+        delta: -3,
+        promptFn: (prev) => `From <b>${prev}</b> → tap its <b>Minor 3rd (♭3)</b>`,
+        hub: '→ ♭3'
+      },
+      {
+        tag: 'vi',
+        delta: 3,
+        promptFn: (prev) => `Tap the <b>relative minor (vi)</b> of <b>${prev}</b>`,
+        hub: '→ vi'
+      },
+      {
+        tag: 'tritone',
+        delta: 6,
+        promptFn: (prev) => `Tap the <b>tritone sub (♭5)</b> of <b>${prev}</b>`,
+        hub: '→ ♭5'
+      },
+      {
+        tag: 'as 5',
+        delta: -1,
+        promptFn: (prev) => `<b>${prev}</b> is the <b>5th (5)</b> of which root?`,
+        hub: 'is 5 of ?'
+      },
+      {
+        tag: 'as 3',
+        delta: -4,
+        promptFn: (prev) => `<b>${prev}</b> is the <b>Major 3rd (3)</b> of which root?`,
+        hub: 'is 3 of ?'
+      },
+      {
+        tag: '+1 fret',
+        delta: -5,
+        promptFn: (prev) => `Move <b>1 fret higher (+1 semitone)</b> from <b>${prev}</b>`,
+        hub: '+1 fret'
+      }
+    ];
+
+    const chosenOps = shuffle(opsPool, rand).slice(0, 5);
+    let curPos = startPos;
+    let curName = startName;
+    const trail = [startName];
+    const walkPositions = [startPos];
+
+    const steps = chosenOps.map((op, idx) => {
+      const nextPos = mod(curPos + op.delta, 12);
+      const nextName = getCanonicalNoteName(nextPos, notation);
+      const stepPrompt = `Chain ${idx + 1}/5 · ${op.promptFn(curName)}`;
+      const out = {
+        targetPos: nextPos,
+        promptHtml: stepPrompt,
+        centerLabel: op.hub,
+        centerSub: `Step ${idx + 1} / 5`,
+        stepChipLabel: `${idx + 1}`,
+        revealedPrimary: nextName,
+        revealedSub: `#${idx + 1}`,
+        midiToPlay: bassMidiForPos(nextPos, 35)
+      };
+      curPos = nextPos;
+      curName = nextName;
+      trail.push(nextName);
+      walkPositions.push(nextPos);
+      return out;
+    });
+
+    const nodes = makeNoteWheelNodes(notation, {
+      isBlind,
+      highlightMap: {
+        [startPos]: {
+          mode: 'anchor',
+          primary: startName,
+          secondary: '',
+          subBadge: 'start',
+          showEvenWhenBlind: true
+        }
+      }
+    });
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: startPos,
+      answerSurface: 'circle',
+      eyebrow: 'LIVE MODULATION CHAIN · 5 HOPS',
+      promptHtml: steps[0].promptHtml,
+      staff: null,
+      fretboard: null,
+      nodes,
+      steps,
+      geometry: { type: 'walk', positions: walkPositions },
+      doneCenterPrimary: curName,
+      doneCenterSub: '5-hop chain!',
+      explanation: `Chain: ${trail.join(' → ')}.`
     };
   }
 
