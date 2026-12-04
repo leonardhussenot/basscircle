@@ -598,6 +598,20 @@ button {
   pointer-events: none;
 }
 
+.fb-dot-upcoming {
+  fill: #FAF9F6;
+  stroke: #8E8679;
+  stroke-width: 1.3;
+  opacity: 0.82;
+}
+
+.fb-dot-upcoming-text {
+  font-size: 8.6px;
+  font-weight: 650;
+  fill: #5C564D;
+  pointer-events: none;
+}
+
 /* CLÉ DE FA (BASS CLEF) ENGRAVED STAFF SVG */
 .staff-svg {
   width: 100%;

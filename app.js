@@ -386,7 +386,10 @@ function renderStepChips() {
 
   if (currentSpec.steps.length <= 1) return;
 
-  if (currentSpec.steps.length > 6 || (currentSpec.staff && currentSpec.steps.length >= 6)) {
+  if (
+    currentSpec.steps.length > 6 ||
+    ((currentSpec.staff || currentSpec.fretboard) && currentSpec.steps.length >= 6)
+  ) {
     const chip = document.createElement('span');
     chip.className = isQuestionDone ? 'step-chip is-done' : 'step-chip is-current';
     const shownStep = Math.min(currentStepIndex + 1, currentSpec.steps.length);
@@ -474,6 +477,22 @@ function renderQuizMedia() {
           currentSpec.fretboard.mode === 'seq'
             ? handleSeqNeckTap(cell)
             : handleReverseNeckTap(cell)
+      });
+    } else if (currentSpec.fretboard.mode === 'multi') {
+      const updatedDots = (currentSpec.fretboard.dots || []).map((d, idx) => {
+        let state = 'default';
+        if (idx < currentStepIndex || isQuestionDone) state = 'done';
+        else if (idx === currentStepIndex) state = 'active';
+        return {
+          ...d,
+          state,
+          revealedLabel: state === 'done' ? d.doneLabel : null
+        };
+      });
+      renderBassFretboard(neckMount, {
+        notation: settings.notation,
+        lockedStrings,
+        multiDots: updatedDots
       });
     } else if (currentSpec.fretboard.mode === 'pair') {
       renderBassFretboard(neckMount, {
@@ -732,8 +751,12 @@ async function completeCurrentQuestion() {
   quizFooterActiveEl.classList.add('is-gone');
   quizFooterDoneEl.classList.remove('is-gone');
 
+  const currentCard = sessionQueue[sessionIndex];
   const elapsedMs = Date.now() - questionShownAt;
-  const fluentBudgetMs = currentSpec.steps.length * 3500;
+  const isNewSkill = (currentCard?.reps || 0) < 2;
+  const baseReadMs = isNewSkill ? 5200 : 2200;
+  const fluentBudgetMs = baseReadMs + currentSpec.steps.length * 3800;
+
   let rating = 3;
   if (wasRevealed || mistakesOnCurrent >= 2) {
     rating = 1;
@@ -746,7 +769,6 @@ async function completeCurrentQuestion() {
     sessionStats.well += 1;
   }
 
-  const currentCard = sessionQueue[sessionIndex];
   if (currentCard) {
     const updatedCard = reviewCard(currentCard, rating, Date.now());
     for (let i = 0; i < sessionQueue.length; i++) {
@@ -882,11 +904,30 @@ function handleSeqNeckTap({ stringIndex, fret, midi, pc, isLocked, isOutOfBox })
 
   if (isMatch) {
     neckWrongCell = null;
-    foundFretsList.push({
-      stringIndex,
-      fret,
-      label: step.revealedPrimary
-    });
+    if (currentSpec.fretboard?.zeroTrace) {
+      // Zero-trace cold-call: flash just this hit so you can't count frets from previous notes!
+      foundFretsList = [
+        {
+          stringIndex,
+          fret,
+          label: step.revealedPrimary
+        }
+      ];
+      if (neckWrongTimer) clearTimeout(neckWrongTimer);
+      neckWrongTimer = setTimeout(() => {
+        neckWrongTimer = null;
+        if (!isQuestionDone && activeView === 'quiz' && currentSpec?.fretboard?.zeroTrace) {
+          foundFretsList = [];
+          renderQuizMedia();
+        }
+      }, 420);
+    } else {
+      foundFretsList.push({
+        stringIndex,
+        fret,
+        label: step.revealedPrimary
+      });
+    }
 
     const isLast = currentStepIndex === currentSpec.steps.length - 1;
     const base = currentNodesState[step.targetPos];
@@ -980,7 +1021,11 @@ function handleQuizCircleTap(pos) {
       completeCurrentQuestion();
     } else {
       renderStepChips();
-      if (currentSpec.staff || currentSpec.fretboard?.mode === 'pair') {
+      if (
+        currentSpec.staff ||
+        currentSpec.fretboard?.mode === 'pair' ||
+        currentSpec.fretboard?.mode === 'multi'
+      ) {
         renderQuizMedia();
       }
       const nextStep = currentSpec.steps[currentStepIndex];

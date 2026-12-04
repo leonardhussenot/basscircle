@@ -532,6 +532,7 @@ export function renderBassFretboard(
     notation = 'solfege',
     singleDot = null,
     twoDots = null,
+    multiDots = null,
     lockedStrings = [],
     fretBox = null,
     compact = false,
@@ -642,6 +643,11 @@ export function renderBassFretboard(
   if (twoDots) {
     if (twoDots.root.fret > 0) numberedFrets.add(twoDots.root.fret);
     if (twoDots.target.fret > 0) numberedFrets.add(twoDots.target.fret);
+  }
+  if (Array.isArray(multiDots)) {
+    for (const d of multiDots) {
+      if (d.state === 'active' && d.fret > 0) numberedFrets.add(d.fret);
+    }
   }
   for (const f of numberedFrets) {
     const x = nutX + (f - 0.5) * fretSpan;
@@ -857,6 +863,85 @@ export function renderBassFretboard(
         { textContent: twoDots.target.revealedLabel || twoDots.target.promptLabel || '?' }
       )
     );
+  }
+
+  // Mode 1c: 6-Dot Sequential Neck -> Circle Sight-Reading (active spotlight advances 1..6!)
+  if (Array.isArray(multiDots) && multiDots.length > 0) {
+    // Draw upcoming & done dots first, then active dot on top so its halo is never covered
+    const ordered = [
+      ...multiDots.filter((d) => d.state === 'default'),
+      ...multiDots.filter((d) => d.state === 'done'),
+      ...multiDots.filter((d) => d.state === 'active')
+    ];
+
+    for (const d of ordered) {
+      const y = rowY[d.stringIndex];
+      const x = d.fret === 0 ? nutX - 11 : nutX + (d.fret - 0.5) * fretSpan;
+
+      if (d.state === 'active') {
+        svg.appendChild(
+          svgEl('circle', {
+            cx: x.toFixed(1),
+            cy: String(y),
+            r: '10.6',
+            class: 'fb-dot-halo'
+          })
+        );
+        svg.appendChild(
+          svgEl('circle', {
+            cx: x.toFixed(1),
+            cy: String(y),
+            r: '7.6',
+            class: 'fb-dot-quiz'
+          })
+        );
+        const t = svgEl('text', {
+          x: x.toFixed(1),
+          y: String(y),
+          class: 'fb-dot-text',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        t.textContent = String(d.num);
+        svg.appendChild(t);
+      } else if (d.state === 'done') {
+        svg.appendChild(
+          svgEl('circle', {
+            cx: x.toFixed(1),
+            cy: String(y),
+            r: '7.6',
+            class: 'fb-dot-found'
+          })
+        );
+        const t = svgEl('text', {
+          x: x.toFixed(1),
+          y: String(y),
+          class: 'fb-dot-text',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        t.textContent = d.revealedLabel || String(d.num);
+        svg.appendChild(t);
+      } else {
+        svg.appendChild(
+          svgEl('circle', {
+            cx: x.toFixed(1),
+            cy: String(y),
+            r: '6.8',
+            class: 'fb-dot-upcoming'
+          })
+        );
+        const t = svgEl('text', {
+          x: x.toFixed(1),
+          y: String(y),
+          class: 'fb-dot-upcoming-text',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        t.textContent = String(d.num);
+        svg.appendChild(t);
+      }
+    }
   }
 
   // Mode 2: Interactive Reverse Quiz (Circle -> Tap all 4 Bass Strings!)

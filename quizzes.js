@@ -217,7 +217,7 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_neck_box_iiVI', category: 'fretboard', kind: 'circle_to_neck_seq', params: { mode: 'ii-V-I', lockedStrings: [], boxSpan: 4 } },
 
     // =======================================================================
-    // 8. RÉ · SOL / D & G (Zero-Deduction Upper-Strings Mastery — 17 Skills!)
+    // 8. RÉ · SOL / D & G (Zero-Deduction Upper-Strings Mastery — 18 Skills!)
     //    E & A strings are dimmed/locked so you build direct D & G reflexes!
     // =======================================================================
     { id: 'skill_dg_read_g_string', category: 'highstrings', kind: 'neck_to_note', params: { strings: [3], frets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], lockedStrings: [0, 1, 2] } },
@@ -225,10 +225,11 @@ export function buildCanonicalDeckDefinitions() {
     { id: 'skill_dg_blackhole_frets', category: 'highstrings', kind: 'neck_to_note', params: { strings: [2, 3], frets: [4, 6, 8, 9, 10, 11], lockedStrings: [0, 1] } },
     { id: 'skill_dg_same_fret_pair', category: 'highstrings', kind: 'dg_same_fret_pair', params: {} },
     { id: 'skill_dg_read_iv_upper', category: 'highstrings', kind: 'neck_to_interval', params: { strings: [2, 3], symbols: ['3', '♭3', '♭7', '5'], lockedStrings: [0, 1] } },
-    { id: 'skill_dg_coldcall_g_only', category: 'highstrings', kind: 'circle_to_strings', params: { activeStrings: [3], harmonic: false } },
-    { id: 'skill_dg_coldcall_d_only', category: 'highstrings', kind: 'circle_to_strings', params: { activeStrings: [2], harmonic: false } },
-    { id: 'skill_dg_enharmonic_coldcall', category: 'highstrings', kind: 'dg_enharmonic_coldcall', params: {} },
-    { id: 'skill_dg_play_both_dg', category: 'highstrings', kind: 'circle_to_strings', params: { activeStrings: [2, 3], harmonic: false } },
+    { id: 'skill_dg_coldcall_g_only', category: 'highstrings', kind: 'neck_note_series', params: { activeStrings: [3], mode: 'naturals', zeroTrace: false } },
+    { id: 'skill_dg_coldcall_d_only', category: 'highstrings', kind: 'neck_note_series', params: { activeStrings: [2], mode: 'naturals', zeroTrace: false } },
+    { id: 'skill_dg_enharmonic_coldcall', category: 'highstrings', kind: 'neck_note_series', params: { activeStrings: [2, 3], mode: 'enharmonic_sharps', zeroTrace: true } },
+    { id: 'skill_dg_play_both_dg', category: 'highstrings', kind: 'neck_note_series', params: { activeStrings: [2, 3], mode: 'chromatic', zeroTrace: true } },
+    { id: 'skill_dg_fifths_walk_6', category: 'highstrings', kind: 'neck_note_series', params: { activeStrings: [2, 3], mode: 'fifths_walk', zeroTrace: false } },
     { id: 'skill_dg_harmonic_on_dg', category: 'highstrings', kind: 'circle_to_strings', params: { activeStrings: [2, 3], harmonic: true } },
     { id: 'skill_dg_harmonic_on_g_only', category: 'highstrings', kind: 'circle_to_strings', params: { activeStrings: [3], harmonic: true } },
     { id: 'skill_dg_shells_3_7', category: 'highstrings', kind: 'circle_to_neck_seq', params: { mode: 'shells_3_7', lockedStrings: [0, 1] } },
@@ -2206,59 +2207,219 @@ export function instantiateQuiz(
   }
 
   // =========================================================================
-  // 7 & 8. FRETBOARD & D/G UPPER-STRINGS MASTERY (100% Randomized!)
+  // 7 & 8. FRETBOARD & D/G UPPER-STRINGS MASTERY (6-Note Series + 100% Random!)
   // =========================================================================
   if (kind === 'neck_to_note') {
     const lockedStrings = params.lockedStrings || [];
-    const pairs = [];
+    const len = 6;
+    const allPairs = [];
     for (const s of params.strings) {
       for (const f of params.frets) {
-        pairs.push([s, f, getBassFretInfo(s, f).pos]);
+        allPairs.push([s, f, getBassFretInfo(s, f).pos]);
       }
     }
-    const nonAvoid = pairs.filter((x) => !avoidSet.has(x[2]));
-    const [stringIndex, fret] = (nonAvoid.length ? nonAvoid : pairs)[
-      Math.floor(rand() * (nonAvoid.length || pairs.length))
-    ];
-    const info = getBassFretInfo(stringIndex, fret);
-    const strLabel = notation === 'letter' ? info.stringLetter : info.stringSolfege;
-    const noteName = getCanonicalNoteName(info.pos, notation);
+
+    // Pick 6 distinct fret dots on the neck (respecting avoidSet on Dot 1)
+    const nonAvoid = allPairs.filter((x) => !avoidSet.has(x[2]));
+    const first = pickFrom(nonAvoid.length ? nonAvoid : allPairs, rand);
+    const picked = [first];
+    const usedKeys = new Set([`${first[0]}:${first[1]}`]);
+    const restShuffled = shuffle(allPairs, rand);
+    for (const cand of restShuffled) {
+      if (picked.length >= len) break;
+      const k = `${cand[0]}:${cand[1]}`;
+      if (usedKeys.has(k)) continue;
+      // Avoid placing two consecutive dots on the exact same pitch class when possible
+      if (cand[2] === picked[picked.length - 1][2]) continue;
+      usedKeys.add(k);
+      picked.push(cand);
+    }
+
+    const parsed = picked.map(([s, f]) => getBassFretInfo(s, f));
     const nodes = makeNoteWheelNodes(notation, { isBlind });
-    const openStringPos = [4, 3, 2, 1][stringIndex] ?? 0;
+    const strNames = params.strings
+      .map((idx) => (notation === 'letter' ? BASS_STRINGS[idx].letter : BASS_STRINGS[idx].solfege))
+      .join(' & ');
+
+    const steps = parsed.map((info, idx) => {
+      const strLabel = notation === 'letter' ? info.stringLetter : info.stringSolfege;
+      const noteName = getCanonicalNoteName(info.pos, notation);
+      return {
+        targetPos: info.pos,
+        centerLabel: `${strLabel} · f${info.fret}`,
+        centerSub: `${idx + 1} / ${parsed.length}`,
+        stepChipLabel: `${idx + 1}`,
+        revealedPrimary: noteName,
+        revealedSub: `#${idx + 1}`,
+        midiToPlay: info.midi
+      };
+    });
+
+    const dots = parsed.map((info, idx) => ({
+      stringIndex: info.stringIndex,
+      fret: info.fret,
+      num: idx + 1,
+      doneLabel: getCanonicalNoteName(info.pos, notation)
+    }));
+
+    const summary = steps.map((s) => s.revealedPrimary).join(' → ');
 
     return {
       id: card.id,
       category,
-      primaryRootPos: info.pos,
+      primaryRootPos: parsed[0].pos,
       answerSurface: 'circle',
       eyebrow:
         category === 'highstrings'
-          ? `UPPER NECK (${strLabel.toUpperCase()} STRING) · FRET ${fret}`
-          : `NECK → CIRCLE · ${strLabel.toUpperCase()} FRET ${fret}`,
-      promptHtml: `Tap this <b>${strLabel}-string</b> note on the Circle`,
+          ? `6-DOT SIGHT-READ · ${strNames.toUpperCase()}`
+          : 'NECK → CIRCLE · 6-DOT SERIES',
+      promptHtml: `Read dots <b>1 → ${parsed.length}</b> on <b>${strNames}</b> onto the Circle`,
       staff: null,
       fretboard: {
-        mode: 'single',
-        stringIndex,
-        fret,
+        mode: 'multi',
+        dots,
         lockedStrings
       },
       nodes,
-      steps: [
-        {
-          targetPos: info.pos,
-          centerLabel: `${strLabel} · f${fret}`,
-          centerSub: 'Tap note',
-          stepChipLabel: noteName,
-          revealedPrimary: noteName,
-          revealedSub: `f${fret}`,
-          midiToPlay: info.midi
+      steps,
+      geometry: { type: 'walk', positions: steps.map((s) => s.targetPos) },
+      doneCenterPrimary: `${parsed.length} / ${parsed.length}`,
+      doneCenterSub: `${strNames} mapped`,
+      explanation: `${strNames} 6-dot series: ${summary}.`
+    };
+  }
+
+  // 6-Note Name/Circle -> Neck Series (Natural Inlay Landmarks, Zero-Trace Blitz, & Circle-of-5ths Walk!)
+  if (kind === 'neck_note_series') {
+    const { activeStrings, mode = 'naturals', zeroTrace = false } = params;
+    const activeSet = new Set(activeStrings);
+    const lockedStrings = [0, 1, 2, 3].filter((s) => !activeSet.has(s));
+    const strNames = activeStrings
+      .map((idx) => (notation === 'letter' ? BASS_STRINGS[idx].letter : BASS_STRINGS[idx].solfege))
+      .join(' & ');
+
+    const len = 6;
+    let seqSpecs = [];
+    let eyebrow = '';
+    let doneSub = '';
+
+    if (mode === 'naturals') {
+      // Natural-note inlay skeleton: Do, Sol, Ré, La, Mi, Si, Fa (builds 3-5-7-9 landmarks fast!)
+      const natPool = [0, 1, 2, 3, 4, 5, 11];
+      const firstPos = pickFrom(natPool, rand, avoidSet);
+      const rest = shuffle(natPool.filter((p) => p !== firstPos), rand).slice(0, len - 1);
+      const chosen = [firstPos, ...rest];
+      seqSpecs = chosen.map((pos) => ({
+        pos,
+        label: getCanonicalNoteName(pos, notation)
+      }));
+      const landmarkTip =
+        activeStrings.length === 1 && activeStrings[0] === 3
+          ? notation === 'letter'
+            ? 'G: 5–7–9 = C–D–E'
+            : 'Sol: 5–7–9 = Do–Ré–Mi'
+          : notation === 'letter'
+          ? 'D: 3–5–7–9 = F–G–A–B'
+          : 'Ré: 3–5–7–9 = Fa–Sol–La–Si';
+      eyebrow = `6-NOTE LANDMARKS · ${strNames.toUpperCase()} NATURALS`;
+      doneSub = landmarkTip;
+    } else if (mode === 'enharmonic_sharps') {
+      // 6-note sharp/flat twin blitz across 6h..10h!
+      const twinPool = [6, 7, 8, 9, 10];
+      const firstPos = pickFrom(twinPool, rand, avoidSet);
+      const ordered = [
+        firstPos,
+        ...shuffle(twinPool.filter((p) => p !== firstPos), rand),
+        pickFrom(twinPool.filter((p) => p !== firstPos), rand)
+      ].slice(0, len);
+      seqSpecs = ordered.map((pos, idx) => ({
+        pos,
+        label:
+          pos === 6 && idx % 2 === 1
+            ? getCanonicalNoteName(6, notation, true) // Sol♭ / G♭
+            : getSharpEnharmonicName(pos, notation)   // Fa♯, Do♯, Sol♯, Ré♯, La♯
+      }));
+      eyebrow = `6-NOTE ENHARMONIC BLITZ · ${strNames.toUpperCase()}`;
+      doneSub = 'Zero-trace sharps ✓';
+    } else if (mode === 'fifths_walk') {
+      // Walk 6 consecutive 5ths CW (+1) or 4ths CCW (-1) directly on D & G!
+      const dir = rand() < 0.5 ? 1 : -1;
+      const startPos = pickFrom(ALL_12, rand, avoidSet);
+      seqSpecs = Array.from({ length: len }, (_, idx) => {
+        const pos = mod(startPos + dir * idx, 12);
+        return {
+          pos,
+          label: getCanonicalNoteName(pos, notation, dir < 0 && pos === 6)
+        };
+      });
+      eyebrow = `6-NOTE CIRCLE WALK (${dir > 0 ? '+5ths' : '+4ths'}) · ${strNames.toUpperCase()}`;
+      doneSub = dir > 0 ? '+5ths CW on neck' : '+4ths CCW on neck';
+    } else {
+      // Full 12-note zero-trace chromatic blitz on D & G!
+      const firstPos = pickFrom(ALL_12, rand, avoidSet);
+      const rest = shuffle(ALL_12.filter((p) => p !== firstPos), rand).slice(0, len - 1);
+      seqSpecs = [firstPos, ...rest].map((pos) => ({
+        pos,
+        label: getCanonicalNoteName(pos, notation)
+      }));
+      eyebrow = `6-NOTE ZERO-TRACE BLITZ · ${strNames.toUpperCase()}`;
+      doneSub = 'Pure memory recall ✓';
+    }
+
+    const nodes = makeNoteWheelNodes(notation, { isBlind });
+    const steps = seqSpecs.map((item, idx) => {
+      const pc = posToPitchClass(item.pos);
+      const prefStr = activeStrings[idx % activeStrings.length];
+      let bestStr = prefStr;
+      let bestFret = mod(pc - BASS_STRINGS[prefStr].pc, 12);
+      if (bestFret === 0) {
+        // Prefer fretted notes (1..12) when building neck memory
+        bestFret = 12;
+      }
+      for (const s of activeStrings) {
+        const f = mod(pc - BASS_STRINGS[s].pc, 12);
+        if (f >= 1 && f <= 11) {
+          bestStr = s;
+          bestFret = f;
+          break;
         }
-      ],
-      geometry: { type: 'arc', fromPos: openStringPos, toPos: info.pos },
-      doneCenterPrimary: noteName,
-      doneCenterSub: `${strLabel} string f${fret}`,
-      explanation: `${strLabel} string, fret ${fret} is ${noteName} (no E/A octave needed!).`
+      }
+      return {
+        targetPos: item.pos,
+        targetPc: pc,
+        promptHtml: `Series ${idx + 1}/${len} · Tap <b>${item.label}</b> on <b>${strNames}</b>`,
+        centerLabel: item.label,
+        centerSub: `${idx + 1} / ${len}`,
+        stepChipLabel: `${idx + 1}`,
+        revealedPrimary: item.label,
+        revealedSub: `#${idx + 1}`,
+        demoString: bestStr,
+        demoFret: bestFret,
+        midiToPlay: BASS_STRINGS[bestStr].openMidi + bestFret
+      };
+    });
+
+    const trail = steps.map((s) => s.revealedPrimary).join(' → ');
+
+    return {
+      id: card.id,
+      category,
+      primaryRootPos: seqSpecs[0].pos,
+      answerSurface: 'fretboard_seq',
+      eyebrow,
+      promptHtml: steps[0].promptHtml,
+      staff: null,
+      fretboard: {
+        mode: 'seq',
+        lockedStrings,
+        zeroTrace
+      },
+      nodes,
+      steps,
+      geometry: { type: 'walk', positions: steps.map((s) => s.targetPos) },
+      doneCenterPrimary: `${len} / ${len}`,
+      doneCenterSub: doneSub,
+      explanation: `${strNames} series: ${trail}.`
     };
   }
 
